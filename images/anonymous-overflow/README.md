@@ -27,7 +27,12 @@ services:
 | `APP_URL` | required | Public URL of the instance |
 | `JWT_SIGNING_SECRET` | required | Secret that signs the image proxy links |
 | `FLARESOLVER` | unset | Address of a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) instance, used when Stack Overflow returns a 403 |
+| `TIMEOUT` | `120` | How long FlareSolverr can take, in seconds |
+| `THEME` | `auto` | `light`, `dark` or `auto`, which follows the browser |
+| `DISABLE_RATELIMIT` | unset | `true` turns off the limit of about 30 requests per minute for each IP address |
+| `HOST` | `0.0.0.0` | Address it listens on |
 | `PORT` | `8080` | Port it listens on |
+| `DEV` | unset | `true` turns on the debug mode of the web framework |
 | `HEALTHCHECK_URL` | `http://127.0.0.1:8080/` | Address the health check requests |
 
 If you change `PORT`, change `HEALTHCHECK_URL` too.

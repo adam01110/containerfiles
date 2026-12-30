@@ -23,12 +23,32 @@ services:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `BW_CANONICAL_ORIGIN` | unset | Public URL of the instance, which BreezeWiki recommends setting |
+| `BW_BIND_HOST` | `auto` | Address it listens on. `auto` is every interface, or only `127.0.0.1` with `BW_DEBUG` |
 | `BW_PORT` | `10416` | Port it listens on |
+| `BW_APPLICATION_NAME` | `BreezeWiki` | Name shown on the pages |
+| `BW_FEATURE_SEARCH_SUGGESTIONS` | `true` | Suggest pages while typing, which sends the text to Fandom |
+| `BW_FEATURE_JSONP::ENABLED` | `true` | Let the browser load wiki pages from Fandom with JSONP |
+| `BW_STRICT_PROXY` | `false` | Also proxy stylesheets and links to image files. The BreezeWiki docs say it no longer works because of JSONP |
+| `BW_PROMOTIONS::INDIE_WIKI_BUDDY` | `banner home` | Where to promote the Indie Wiki Buddy extension, any of `banner`, `home` and `footer` |
+| `BW_LOG_OUTGOING` | `true` | Log the requests to Fandom |
+| `BW_ACCESS_LOG::ENABLED` | `false` | Write an access log to `/app/storage/logs` |
+| `BW_DEBUG` | `false` | Debug mode, with more output and less browser caching |
+| `BW_INSTANCE_IS_OFFICIAL` | `false` | Say that the BreezeWiki developer runs the instance, so leave it off |
+| `BW_CAPTCHA::ENABLED` | `false` | Not supported by this image, see [Limitations](#limitations) |
+| `BW_CAPTCHA::LOG` | `false` | Only used by the captcha |
+| `BW_CAPTCHA::IP_HEADER` | unset | Only used by the captcha |
+| `BW_FEATURE_OFFLINE::ENABLED` | `false` | Not supported by this image, see [Limitations](#limitations) |
+| `BW_FEATURE_OFFLINE::ONLY` | `false` | Only used by offline mode |
+| `BW_FEATURE_OFFLINE::FORMAT` | `json.gz` | Only used by offline mode |
+| `BW_FEATURE_OFFLINE::SEARCH` | `fandom` | Only used by offline mode, so leave it at `fandom` |
+| `SSL_CERT_FILE` | `/etc/ssl/certs/ca-certificates.crt` | Certificates it trusts |
 | `HEALTHCHECK_URL` | `http://127.0.0.1:10416/` | Address the health check requests |
 
-Any other [setting](https://docs.breezewiki.com/Configuration.html) can be an
-environment variable that starts with `BW_` too, or you can mount a config file
-at `/app/config.ini`. If you change the port, change `HEALTHCHECK_URL` too.
+The names can be uppercase or lowercase. Shells can't set the ones with `::`, but
+Compose can. You can also mount a
+[config file](https://docs.breezewiki.com/Configuration.html) at
+`/app/config.ini`, which the variables override. If you change the port, change
+`HEALTHCHECK_URL` too.
 
 ## Permissions
 

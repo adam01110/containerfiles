@@ -30,7 +30,12 @@ services:
 | Variable | Default | Description |
 | --- | --- | --- |
 | `WEBHOOK_SECRET` | required | Secret that Tangled signs the push events with |
+| `HOME` | `/` | Directory where git looks for its config |
 | `HEALTHCHECK_URL` | `http://127.0.0.1:9000/` | Address the health check requests |
+
+Webhook passes its environment on to git, so git's
+[own variables](https://git-scm.com/docs/git#_environment_variables) work too, and
+so do proxy variables such as `HTTPS_PROXY`.
 
 In the settings of the Tangled repository, add a push webhook for
 `https://<your-domain>/hooks/glance` with the same secret. Requests for

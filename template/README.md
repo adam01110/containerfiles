@@ -28,9 +28,10 @@ services:
 ## Configuration
 
 <!--
-List the required variables, the ones the image sets and the ones most people need.
-Use "required" or "unset" when there's no default. Remove HEALTHCHECK_URL if the image
-has no health check. Link the upstream docs for the rest.
+List every variable the programs read, with the required ones first and the defaults
+the image sets. Use "required" or "unset" when there's no default. If there are too many
+for one table, put the rest in an "Other settings" section after Permissions. Remove
+HEALTHCHECK_URL if the image has no health check.
 -->
 
 | Variable | Default | Description |
