@@ -21,6 +21,7 @@ Container images for the things I run, built as static musl binaries on
 | [`anonymous-overflow`](images/anonymous-overflow/README.md) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow), a Stack Overflow frontend |
 | [`breezewiki`](images/breezewiki/README.md) | [BreezeWiki](https://gitdab.com/cadence/breezewiki), a Fandom frontend |
 | [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
+| [`qui-sync`](images/qui-sync/README.md) | [qui-sync](https://github.com/prophetse7en/qui-sync), which shares and backs up [Qui](https://github.com/autobrr/qui) automations |
 | [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
 
 Each image has its own README with how to run it. They're published under

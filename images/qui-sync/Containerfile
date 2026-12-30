@@ -1,0 +1,63 @@
+# qui-sync, which shares and backs up Qui automations. It shells out to git, so a static git
+# ships too. It has no stable releases, so VERSION is the date of the commit.
+ARG VERSION=2026.12.20
+ARG REVISION=7631b092816ed7e90ebe475da131dd80451f9759
+
+FROM docker.io/library/golang:1.27-alpine AS build
+ARG REVISION
+# releases: https://github.com/bradymholt/cRonstrue
+ARG CRONSTRUE_VERSION=3.71.0
+ARG CRONSTRUE_SHA256=bcf5a743ca363f3bd1a0e4892ca96df83318389c04f791780ab6a9fe6fac08b4
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init -q \
+    && git fetch -q --depth 1 https://github.com/prophetse7en/qui-sync "$REVISION" \
+    && git checkout -q FETCH_HEAD
+# The web UI describes cron schedules with it. It isn't in the repository.
+ADD --checksum=sha256:$CRONSTRUE_SHA256 https://cdn.jsdelivr.net/npm/cronstrue@$CRONSTRUE_VERSION/dist/cronstrue.min.js ui/static/js/cronstrue.min.js
+RUN chmod 644 ui/static/js/cronstrue.min.js \
+    && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/qui-sync-server ./cmd/server
+
+FROM docker.io/library/alpine:3.24 AS git
+# releases: https://git.kernel.org/pub/scm/git/git.git
+ARG GIT_VERSION=2.56.1
+ARG GIT_SHA256=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \
+    brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
+    openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
+ADD --checksum=sha256:$GIT_SHA256 https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz /tmp/git.tar.xz
+RUN mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
+WORKDIR /git
+# libidn2.a also defines error(), so libgit.a has to come first in the link. With LTO, GCC
+# can't inline the fortified fwrite() that it turns constant fprintf() and fputs() calls into.
+RUN make -j"$(nproc)" prefix=/usr AR=gcc-ar \
+    CFLAGS='-O3 -flto=auto -flto-partition=none -fno-builtin-fprintf -fno-builtin-fputs' \
+    LDFLAGS=-static \
+    CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
+    NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
+    git git-remote-http
+RUN strip git git-remote-http \
+    && install -D git /out/usr/bin/git \
+    && install -D git-remote-http /out/usr/libexec/git-core/git-remote-http \
+    && ln -s git-remote-http /out/usr/libexec/git-core/git-remote-https \
+    && ln -s ../../bin/git /out/usr/libexec/git-core/git
+
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/qui-sync/README.md \
+    org.opencontainers.image.title=qui-sync \
+    org.opencontainers.image.source=https://github.com/prophetse7en/qui-sync \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=git /out/ /
+COPY --from=build /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:6070/api/health
+WORKDIR /config
+EXPOSE 6070
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/qui-sync-server", "--config", "/config/config.yml"]
