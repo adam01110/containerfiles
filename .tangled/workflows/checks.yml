@@ -10,4 +10,5 @@ steps:
   - name: "Run checks"
     command: |
       set -euo pipefail
-      nix --extra-experimental-features pipe-operators flake check --print-build-logs
+      # Some small builds skip the cache unless this is set.
+      nix --extra-experimental-features pipe-operators flake check --print-build-logs --option always-allow-substitutes true
