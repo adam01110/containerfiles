@@ -10,7 +10,11 @@ virtualisation:
   docker: true
 dependencies:
   - binutils
+cache:
+  - key: "image-layers"
+    paths: [".build-cache"]
 environment:
+  BUILD_CACHE: ".build-cache"
   CONTAINER_ENGINE: "docker"
 steps:
   - name: "Log in to the registry"

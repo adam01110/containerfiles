@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build, check and optionally push one image: ./scripts/build.sh <image> [--push]
 # CONTAINER_ENGINE=docker uses Docker instead of Podman.
+# BUILD_CACHE=<directory> keeps Docker's layers there between builds.
 set -Eeuo pipefail
 shopt -s inherit_errexit
 trap 'echo "build.sh: line $LINENO failed" >&2' ERR
@@ -21,15 +22,35 @@ for tool in "$engine" readelf; do
     exit 1
   }
 done
+if [[ -n ${BUILD_CACHE:-} && $engine != docker ]]; then
+  echo "build.sh: BUILD_CACHE needs CONTAINER_ENGINE=docker" >&2
+  exit 1
+fi
 registry=${REGISTRY:-atcr.io/adam0.dev}
 image=localhost/containerfiles/$name
 version=$(sed -n '/^ARG VERSION=/{s///p;q}' "images/$name/Containerfile")
 : "${version:?images/$name/Containerfile has no ARG VERSION}"
 
+# Usage: build <cache name> <build arguments>...
+build() {
+  local cache=${BUILD_CACHE:-}/$1 flags=()
+  shift
+  if [[ -z ${BUILD_CACHE:-} ]]; then
+    "$engine" build "$@"
+    return
+  fi
+  [[ ! -f $cache/index.json ]] || flags+=(--cache-from "type=local,src=$cache")
+  # Docker never removes old layers from a cache, so write a new one each time.
+  rm -rf "$cache.new"
+  "$engine" build "${flags[@]}" --cache-to "type=local,dest=$cache.new,mode=max" "$@"
+  rm -rf "$cache"
+  mv "$cache.new" "$cache"
+}
+
 # Docker does not look for a Containerfile by itself.
-"$engine" build --file healthcheck/Containerfile \
+build healthcheck --file healthcheck/Containerfile \
   --tag localhost/containerfiles/healthcheck:1 healthcheck
-"$engine" build --file "images/$name/Containerfile" \
+build "$name" --file "images/$name/Containerfile" \
   --tag "$image:$version" "images/$name"
 
 # Every image has to be static, shell-free and non-root.
