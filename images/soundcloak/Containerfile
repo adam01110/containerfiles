@@ -1,0 +1,44 @@
+# soundcloak, a SoundCloud frontend. It has no releases, so VERSION is the date of the commit.
+ARG VERSION=2026.12.15
+ARG REVISION=663dbc5754a1c4def8152659ad4727b5d4dbefac
+
+FROM docker.io/library/golang:1.27-alpine AS build
+ARG REVISION
+# releases: https://github.com/video-dev/hls.js
+ARG HLSJS_VERSION=1.7.5
+ARG HLSJS_SHA256=99a4302fc2142d36c221ab34a88a0804efe1f4670b4420da8e2a712f4f77d85a
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init -q \
+    && git fetch -q --depth 1 https://git.maid.zone/stuff/soundcloak "$REVISION" \
+    && git checkout -q FETCH_HEAD
+# Upstream's build downloads the latest version of this player instead.
+ADD --checksum=sha256:$HLSJS_SHA256 https://cdn.jsdelivr.net/npm/hls.js@$HLSJS_VERSION/dist/hls.min.js static/external/hls.min.js
+# soundcloakctl gets a client ID from SoundCloud when it starts, unless one is set.
+RUN go tool templ generate \
+    && go generate ./lib/... \
+    && SOUNDCLOAK_CONFIG=FROM_ENV CLIENT_ID=unused go tool soundcloakctl -nozstd precompress
+RUN cfg=git.maid.zone/stuff/soundcloak/lib/cfg \
+    && CGO_ENABLED=0 go build -trimpath \
+        -ldflags "-s -w -X $cfg.Commit=$(git rev-parse --short HEAD) -X $cfg.Repo=https://git.maid.zone/stuff/soundcloak" \
+        -o /out/usr/bin/soundcloak .
+
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/soundcloak/README.md \
+    org.opencontainers.image.title=soundcloak \
+    org.opencontainers.image.source=https://git.maid.zone/stuff/soundcloak \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=build /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:4664/
+# Without this it only reads a JSON file.
+ENV SOUNDCLOAK_CONFIG=FROM_ENV
+EXPOSE 4664
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/soundcloak"]
