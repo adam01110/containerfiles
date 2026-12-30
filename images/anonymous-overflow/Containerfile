@@ -1,0 +1,35 @@
+# AnonymousOverflow, a Stack Overflow frontend. This is the canine.tools fork, which can use
+# FlareSolverr. It has no releases, so VERSION is the date of the commit.
+ARG VERSION=2026.12.27
+ARG REVISION=58814cfb8c8ee2c58c30276dc4b53dedc9a86750
+
+FROM docker.io/library/golang:1.27-alpine AS build
+ARG REVISION
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init -q \
+    && git fetch -q --depth 1 https://git.canine.tools/canine.tools/anonymous_overflow "$REVISION" \
+    && git checkout -q FETCH_HEAD
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/anonymous-overflow .
+# It reads these from the working directory.
+RUN mkdir /out/app \
+    && cp -r templates public /out/app/
+
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/anonymous-overflow/README.md \
+    org.opencontainers.image.title=anonymous-overflow \
+    org.opencontainers.image.source=https://git.canine.tools/canine.tools/anonymous_overflow \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=build /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:8080/
+WORKDIR /app
+EXPOSE 8080
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/anonymous-overflow"]
