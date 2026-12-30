@@ -1,5 +1,6 @@
 # Spindle
 
+[Spindle](https://tangled.org/tangled.org/core), the
 [Tangled](https://tangled.org) CI runner, published as
 `atcr.io/adam0.dev/spindle`.
 
@@ -32,6 +33,21 @@ services:
 
 Put the key in `./data`, where the image looks for it by default. With Podman,
 use `/run/podman/podman.sock:/var/run/docker.sock` for the socket.
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SPINDLE_SERVER_HOSTNAME` | required | Hostname of the spindle |
+| `SPINDLE_SERVER_OWNER` | required | DID of the owner |
+| `SPINDLE_CONTACT_EMAIL` | required | Contact email address the spindle shows |
+| `SPINDLE_SERVER_KEY_PATH` | `/app/spindle-key.pem` | Path of the signing key |
+| `SPINDLE_NIXERY_PIPELINES_NIXERY` | `nixery.dev` | Nixery instance the `nixery` engine uses |
+| `SPINDLE_MICROVM_PIPELINES_IMAGE_DIR` | `/images` | Directory with the `microvm` images |
+| `SPINDLE_MICROVM_PIPELINES_OVERLAY_DIR` | `/app/overlays` | Directory for the temporary disks of the VMs |
+| `HEALTHCHECK_URL` | `http://127.0.0.1:6555/_health` | Address the health check requests |
+
+## Permissions
 
 The user you run the container as has to be able to write to both directories
 and use the socket. Access to that socket is effectively root on the host, so
@@ -73,7 +89,8 @@ from the same version as the container.
 
 ## Updating
 
-[`scripts/update.sh`](../../scripts/update.sh) sets the spindle and git
+[`scripts/update.sh`](../../scripts/update.sh) sets the Spindle and git
 versions in the [Containerfile](Containerfile) to the latest releases. A
-[daily workflow](../../README.md#updates) opens a pull request with them. If
-you use the `microvm` engine, update its image to the same version too.
+[daily workflow](../../README.md#updates) opens a pull request with them. The
+image is tagged with the version of Spindle. If you use the `microvm` engine,
+update its image to the same version too.

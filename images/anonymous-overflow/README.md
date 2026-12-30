@@ -20,15 +20,26 @@ services:
       test: ["CMD", "healthcheck"]
 ```
 
-`APP_URL` and `JWT_SIGNING_SECRET` are required. `FLARESOLVER` is the address of
-a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) instance. If you
-change `PORT`, change `HEALTHCHECK_URL` too.
+## Configuration
 
-It runs without any writable directory, as any user.
+| Variable | Default | Description |
+| --- | --- | --- |
+| `APP_URL` | required | Public URL of the instance |
+| `JWT_SIGNING_SECRET` | required | Secret that signs the image proxy links |
+| `FLARESOLVER` | unset | Address of a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) instance, used when Stack Overflow returns a 403 |
+| `PORT` | `8080` | Port it listens on |
+| `HEALTHCHECK_URL` | `http://127.0.0.1:8080/` | Address the health check requests |
+
+If you change `PORT`, change `HEALTHCHECK_URL` too.
+
+## Permissions
+
+It runs as any user, without any writable directory.
 
 ## Updating
 
-[`scripts/update.sh`](../../scripts/update.sh) sets the commit in the
-[Containerfile](Containerfile) to the latest one. A [daily workflow](../../README.md#updates) opens a pull request
-with it. It has no releases, so the image is tagged with the date of the
+[`scripts/update.sh`](../../scripts/update.sh) sets the AnonymousOverflow commit in
+the [Containerfile](Containerfile) to the latest one. A
+[daily workflow](../../README.md#updates) opens a pull request with it.
+AnonymousOverflow has no releases, so the image is tagged with the date of the
 commit.

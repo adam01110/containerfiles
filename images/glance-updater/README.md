@@ -1,8 +1,8 @@
 # Glance updater
 
-Updates the Git checkout of a [Glance](https://github.com/glanceapp/glance)
-config when [Tangled](https://tangled.org) sends a signed push event for `main`.
-It runs [webhook](https://github.com/adnanh/webhook) and is published as
+[webhook](https://github.com/adnanh/webhook), set up to update the Git checkout of
+a [Glance](https://github.com/glanceapp/glance) config when
+[Tangled](https://tangled.org) sends a signed push event for `main`, published as
 `atcr.io/adam0.dev/glance-updater`.
 
 ## Running it
@@ -25,12 +25,26 @@ services:
       test: ["CMD", "healthcheck"]
 ```
 
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `WEBHOOK_SECRET` | required | Secret that Tangled signs the push events with |
+| `HEALTHCHECK_URL` | `http://127.0.0.1:9000/` | Address the health check requests |
+
 In the settings of the Tangled repository, add a push webhook for
 `https://<your-domain>/hooks/glance` with the same secret. Requests for
 another event or branch get a 401, and ones with a wrong signature get a 500.
 
-The checkout has to belong to the user you run the container as, and its
-`origin` has to be an HTTPS remote, because the image has no SSH client.
+The `origin` of the checkout has to be an HTTPS remote, because the image has no
+SSH client.
+
+## Permissions
+
+The checkout you mount at `/repo` has to belong to the user you run the container
+as. It doesn't need any other writable directory.
+
+## How it updates the checkout
 
 Every update fetches `main` from `origin` and resets the checkout to it. That
 overwrites changes to tracked files and local commits, but keeps untracked

@@ -1,0 +1,15 @@
+# Every image README follows template/README.md. Extra sections go before Updating.
+[MD043]
+headings = [
+  "?",
+  "## Running it",
+  "## Configuration",
+  "## Permissions",
+  "*",
+  "## Updating",
+]
+
+[per-file-ignores]
+"README.md" = ["MD043"]
+# Its links only resolve once it's copied to images/<name>.
+"template/README.md" = ["MD057"]

@@ -18,9 +18,19 @@ services:
       test: ["CMD", "healthcheck"]
 ```
 
-Any [setting](https://docs.breezewiki.com/Configuration.html) can be an
-environment variable that starts with `BW_`, or you can mount a config file at
-`/app/config.ini`. If you change the port, change `HEALTHCHECK_URL` too.
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BW_CANONICAL_ORIGIN` | unset | Public URL of the instance, which BreezeWiki recommends setting |
+| `BW_PORT` | `10416` | Port it listens on |
+| `HEALTHCHECK_URL` | `http://127.0.0.1:10416/` | Address the health check requests |
+
+Any other [setting](https://docs.breezewiki.com/Configuration.html) can be an
+environment variable that starts with `BW_` too, or you can mount a config file
+at `/app/config.ini`. If you change the port, change `HEALTHCHECK_URL` too.
+
+## Permissions
 
 It runs without any writable directory. Only `access_log::enabled` needs one, so
 if you turn that on, mount something at `/app/storage` that the container's user

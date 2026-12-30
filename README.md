@@ -43,9 +43,13 @@ where it pushes, and the default is `atcr.io/adam0.dev`. To build with Docker, s
 
 To add an image, copy [`template/Containerfile`](template/Containerfile) to
 `images/<name>/Containerfile` and change the build stage. The first
-`ARG VERSION=` becomes the tag. Put the usage docs in a `README.md` next to it,
-point the `io.atcr.readme` label at it so ATCR shows it, and link it in the table
-above.
+`ARG VERSION=` becomes the tag. Copy [`template/README.md`](template/README.md)
+next to it for the usage docs, point the `io.atcr.readme` label at it so ATCR
+shows it, and link it in the table above.
+
+Every image README has the headings of the template in the same order, and
+`nix flake check` fails if one doesn't. Sections that only one image needs go
+between Permissions and Updating.
 
 Images can share the static [`healthcheck`](healthcheck/main.go) program, which
 requests `HEALTHCHECK_URL` and fails unless it gets a 2xx response. The template
