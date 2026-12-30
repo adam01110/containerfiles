@@ -1,0 +1,66 @@
+# BreezeWiki, a Fandom frontend. It has no releases, so VERSION is the date of the commit.
+ARG VERSION=2026.12.09
+ARG REVISION=8900b33babbc967a95f170a7edd9e0e5d9ca6bdc
+
+# Alpine's Racket is dynamic, and raco exe copies the binary it runs on.
+FROM docker.io/library/alpine:3.24 AS racket
+ARG RACKET_VERSION=9.4
+ARG RACKET_SHA256=2e6d2297a300c960a63001999dfb6a88300d8fc6f75e4a31e469c35a706a3cf3
+RUN apk add --no-cache build-base linux-headers lz4-dev lz4-static ncurses-dev ncurses-static \
+    openssl-dev openssl-libs-static zlib-dev zlib-static
+ADD --checksum=sha256:$RACKET_SHA256 https://download.racket-lang.org/releases/$RACKET_VERSION/installers/racket-minimal-$RACKET_VERSION-src.tgz /tmp/racket.tgz
+RUN mkdir /racket && tar -xzf /tmp/racket.tgz -C /racket --strip-components=1
+COPY dl.c /dl/
+WORKDIR /dl
+RUN nm -g --defined-only /usr/lib/libssl.a /usr/lib/libcrypto.a > nm.txt \
+    && awk '$2 == "T" { print "SYMBOL(" $3 ")" }' nm.txt > symbols.h \
+    && LC_ALL=C sort -u -o symbols.h symbols.h \
+    && gcc -O2 -Wall -Werror -c dl.c
+WORKDIR /racket/src
+RUN ./configure --prefix=/usr --disable-docs --enable-csonly --enable-csdefault \
+        --enable-libz --enable-liblz4 \
+        CFLAGS='-O2 -D_GNU_SOURCE' LDFLAGS=-static LIBS='/dl/dl.o -lssl -lcrypto' \
+    && make -j"$(nproc)" \
+    && make install
+
+FROM racket AS breezewiki
+ARG REVISION
+RUN apk add --no-cache git
+RUN raco pkg install --batch --auto --no-docs compiler-lib
+WORKDIR /app
+RUN git init -q \
+    && git fetch -q --depth 1 https://gitdab.com/cadence/breezewiki "$REVISION" \
+    && git checkout -q FETCH_HEAD
+COPY page-captcha.rkt src/
+# Setup would also compile unused packages that need Cairo, so skip it. raco make compiles
+# only what BreezeWiki imports.
+RUN raco pkg install --batch --auto --no-setup --skip-installed --link /app \
+    && raco make -v dist.rkt
+# The binary keeps the absolute paths of the files it reads from /app. Without
+# --orig-exe, it is only a stub that starts another racket.
+RUN mkdir -p /out/usr/bin \
+    && raco exe --orig-exe -o /out/usr/bin/breezewiki dist.rkt \
+    && install -D -m 644 -t /out/app/static static/* \
+    && install -D -m 644 -t /out/app/lib lib/mime.types \
+    && mkdir -p /out/app/storage/archive
+
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/breezewiki/README.md \
+    org.opencontainers.image.title=breezewiki \
+    org.opencontainers.image.source=https://gitdab.com/cadence/breezewiki \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=breezewiki /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:10416/
+# Alpine's OpenSSL looks for /etc/ssl/cert.pem, which distroless doesn't have.
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+WORKDIR /app
+EXPOSE 10416
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/breezewiki"]

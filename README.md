@@ -18,6 +18,7 @@ Container images for the things I run, built as static musl binaries on
 
 | Image | Program |
 | --- | --- |
+| [`breezewiki`](images/breezewiki/README.md) | [BreezeWiki](https://gitdab.com/cadence/breezewiki), a Fandom frontend |
 | [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
 | [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
 
