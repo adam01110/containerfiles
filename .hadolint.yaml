@@ -1,0 +1,6 @@
+---
+ignored:
+  # Alpine drops old package versions, so pins break builds.
+  - DL3018
+  # Separate RUN steps keep slow downloads and compiles cached.
+  - DL3059
