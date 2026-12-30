@@ -1,4 +1,4 @@
-// Racket loads OpenSSL with dlopen, which a static binary can't do. Both libraries are
+// Racket loads OpenSSL and SQLite with dlopen, which a static binary can't do. They are
 // linked in instead, and these replace musl's stubs to look their functions up by name.
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +25,8 @@ static int compare(const void *name, const void *symbol) {
 void *dlopen(const char *file, int mode) {
 	(void)mode;
 	// Without a name, it opens the program itself.
-	if (!file || strstr(file, "libcrypto.so") || strstr(file, "libssl.so"))
+	if (!file || strstr(file, "libcrypto.so") || strstr(file, "libssl.so") ||
+	    strstr(file, "libsqlite3.so"))
 		return (void *)symbols;
 	error = "library is not linked into this static binary";
 	return NULL;

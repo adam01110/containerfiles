@@ -8,19 +8,19 @@ FROM docker.io/library/alpine:3.24 AS racket
 ARG RACKET_VERSION=9.4
 ARG RACKET_SHA256=2e6d2297a300c960a63001999dfb6a88300d8fc6f75e4a31e469c35a706a3cf3
 RUN apk add --no-cache build-base linux-headers lz4-dev lz4-static ncurses-dev ncurses-static \
-    openssl-dev openssl-libs-static zlib-dev zlib-static
+    openssl-dev openssl-libs-static sqlite-dev sqlite-static zlib-dev zlib-static
 ADD --checksum=sha256:$RACKET_SHA256 https://download.racket-lang.org/releases/$RACKET_VERSION/installers/racket-minimal-$RACKET_VERSION-src.tgz /tmp/racket.tgz
 RUN mkdir /racket && tar -xzf /tmp/racket.tgz -C /racket --strip-components=1
 COPY dl.c /dl/
 WORKDIR /dl
-RUN nm -g --defined-only /usr/lib/libssl.a /usr/lib/libcrypto.a > nm.txt \
+RUN nm -g --defined-only /usr/lib/libssl.a /usr/lib/libcrypto.a /usr/lib/libsqlite3.a > nm.txt \
     && awk '$2 == "T" { print "SYMBOL(" $3 ")" }' nm.txt > symbols.h \
     && LC_ALL=C sort -u -o symbols.h symbols.h \
     && gcc -O2 -Wall -Werror -c dl.c
 WORKDIR /racket/src
 RUN ./configure --prefix=/usr --disable-docs --enable-csonly --enable-csdefault \
         --enable-libz --enable-liblz4 \
-        CFLAGS='-O2 -D_GNU_SOURCE' LDFLAGS=-static LIBS='/dl/dl.o -lssl -lcrypto' \
+        CFLAGS='-O2 -D_GNU_SOURCE' LDFLAGS=-static LIBS='/dl/dl.o -lssl -lcrypto -lsqlite3 -lm' \
     && make -j"$(nproc)" \
     && make install
 

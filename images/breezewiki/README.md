@@ -37,10 +37,10 @@ services:
 | `BW_CAPTCHA::ENABLED` | `false` | Not supported by this image, see [Limitations](#limitations) |
 | `BW_CAPTCHA::LOG` | `false` | Only used by the captcha |
 | `BW_CAPTCHA::IP_HEADER` | unset | Only used by the captcha |
-| `BW_FEATURE_OFFLINE::ENABLED` | `false` | Not supported by this image, see [Limitations](#limitations) |
-| `BW_FEATURE_OFFLINE::ONLY` | `false` | Only used by offline mode |
-| `BW_FEATURE_OFFLINE::FORMAT` | `json.gz` | Only used by offline mode |
-| `BW_FEATURE_OFFLINE::SEARCH` | `fandom` | Only used by offline mode, so leave it at `fandom` |
+| `BW_FEATURE_OFFLINE::ENABLED` | `false` | Serve archived wiki pages from `/app/storage`, see [Offline mode](#offline-mode) |
+| `BW_FEATURE_OFFLINE::ONLY` | `false` | With offline mode, don't get pages missing from the archive from Fandom |
+| `BW_FEATURE_OFFLINE::FORMAT` | `json.gz` | Format of the archived pages, `json` or `json.gz`. The archiver writes `json` |
+| `BW_FEATURE_OFFLINE::SEARCH` | `fandom` | Where to search, `fandom` or `solr`. Solr has to be at `localhost:8983` inside the container |
 | `SSL_CERT_FILE` | `/etc/ssl/certs/ca-certificates.crt` | Certificates it trusts |
 | `HEALTHCHECK_URL` | `http://127.0.0.1:10416/` | Address the health check requests |
 
@@ -52,21 +52,39 @@ Compose can. You can also mount a
 
 ## Permissions
 
-It runs without any writable directory. Only `access_log::enabled` needs one, so
-if you turn that on, mount something at `/app/storage` that the container's user
-can write to.
+It runs without any writable directory. Only `access_log::enabled` and offline
+mode need one, so if you turn either on, mount something at `/app/storage` that
+the container's user can write to.
+
+## Offline mode
+
+Offline mode serves wikis from an archive made with BreezeWiki's
+[archiver](https://gitdab.com/cadence/breezewiki/src/branch/main/archiver), which
+isn't in the image. Run it from a checkout of BreezeWiki, then mount the
+`storage` directory it fills at `/app/storage`:
+
+```yaml
+services:
+  breezewiki:
+    environment:
+      BW_FEATURE_OFFLINE::ENABLED: "true"
+      BW_FEATURE_OFFLINE::FORMAT: json
+    volumes:
+      - ./storage:/app/storage
+```
+
+The mount has to be writable because BreezeWiki opens the archive's SQLite
+database, `archiver.db`, for writing.
 
 ## Limitations
 
 - The captcha needs Cairo and Pango, which aren't in the image. The container
   exits at startup if `captcha::enabled` is on.
-- Offline mode, `feature_offline::enabled`, needs SQLite, which isn't in the
-  image either.
 
 ## How it's built
 
-[Racket](https://racket-lang.org) normally loads OpenSSL while it runs, which a
-static binary can't do. [`dl.c`](dl.c) links it in instead.
+[Racket](https://racket-lang.org) normally loads OpenSSL and SQLite while it runs,
+which a static binary can't do. [`dl.c`](dl.c) links them in instead.
 [`page-captcha.rkt`](page-captcha.rkt) replaces the captcha page.
 
 ## Updating
