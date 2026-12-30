@@ -4,6 +4,7 @@ ARG REVISION=8900b33babbc967a95f170a7edd9e0e5d9ca6bdc
 
 # Alpine's Racket is dynamic, and raco exe copies the binary it runs on.
 FROM docker.io/library/alpine:3.24 AS racket
+# releases: https://github.com/racket/racket
 ARG RACKET_VERSION=9.4
 ARG RACKET_SHA256=2e6d2297a300c960a63001999dfb6a88300d8fc6f75e4a31e469c35a706a3cf3
 RUN apk add --no-cache build-base linux-headers lz4-dev lz4-static ncurses-dev ncurses-static \

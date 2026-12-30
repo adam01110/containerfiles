@@ -41,8 +41,8 @@ static binary can't do. [`dl.c`](dl.c) links it in instead.
 
 ## Updating
 
-[`update.sh`](update.sh) sets the BreezeWiki commit and Racket version in the
-[Containerfile](Containerfile) to the latest ones. A
+[`scripts/update.sh`](../../scripts/update.sh) sets the BreezeWiki commit and
+Racket version in the [Containerfile](Containerfile) to the latest ones. A
 [daily workflow](../../README.md#updates) opens a pull request with them.
 BreezeWiki has no releases, so the image is tagged with the date of the commit.
 Third-party Racket packages aren't pinned, so each build gets the latest ones.

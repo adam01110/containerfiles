@@ -18,6 +18,7 @@ COPY main.go .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/update-glance main.go
 
 FROM docker.io/library/alpine:3.24 AS git
+# releases: https://git.kernel.org/pub/scm/git/git.git
 ARG GIT_VERSION=2.98.0
 ARG GIT_SHA256=e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
 RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \

@@ -1,8 +1,7 @@
 # AnonymousOverflow
 
-The [canine.tools fork](https://git.canine.tools/canine.tools/anonymous_overflow)
-of AnonymousOverflow, an alternative frontend for Stack Overflow, published as
-`atcr.io/adam0.dev/anonymous-overflow`.
+[AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow), an alternative
+frontend for Stack Overflow, published as `atcr.io/adam0.dev/anonymous-overflow`.
 
 ## Running it
 
@@ -29,7 +28,7 @@ It runs without any writable directory, as any user.
 
 ## Updating
 
-[`update.sh`](update.sh) sets the commit in the [Containerfile](Containerfile) to
-the latest one. A [daily workflow](../../README.md#updates) opens a pull request
-with it. The fork has no releases, so the image is tagged with the date of the
+[`scripts/update.sh`](../../scripts/update.sh) sets the commit in the
+[Containerfile](Containerfile) to the latest one. A [daily workflow](../../README.md#updates) opens a pull request
+with it. It has no releases, so the image is tagged with the date of the
 commit.

@@ -1,12 +1,15 @@
 # Copy to images/<name>/Containerfile. scripts/build.sh reads VERSION for the tag and
 # fails the build if a binary is dynamic, a shell is present, or USER is root.
 ARG VERSION=0.0.0
+ARG REVISION=0000000000000000000000000000000000000000
 
 # Alpine is only the build stage, so C dependencies link against static musl.
 FROM docker.io/library/golang:1.27-alpine AS build
 ARG VERSION
+ARG REVISION
 RUN apk add --no-cache git
-RUN git clone --depth 1 --branch "v$VERSION" https://example.com/app /src
+RUN git clone --depth 1 --branch "v$VERSION" https://example.com/app /src \
+    && test "$(git -C /src rev-parse HEAD)" = "$REVISION"
 WORKDIR /src
 RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/app .
 
@@ -14,11 +17,13 @@ FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
+ARG REVISION
 # ATCR shows this README. Without it, it can show the base image's instead.
 LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/app/README.md \
     org.opencontainers.image.title=app \
     org.opencontainers.image.source=https://example.com/app \
-    org.opencontainers.image.version=$VERSION
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
 COPY --from=build /out/ /
 # For programs with an HTTP server. Otherwise remove these and the stage.
 COPY --from=healthcheck /healthcheck /usr/bin/

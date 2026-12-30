@@ -39,7 +39,7 @@ logs if one fails.
 
 ## Updating
 
-[`update.sh`](update.sh) sets the webhook and git versions in the
-[Containerfile](Containerfile) to the latest releases. A
+[`scripts/update.sh`](../../scripts/update.sh) sets the webhook and git
+versions in the [Containerfile](Containerfile) to the latest releases. A
 [daily workflow](../../README.md#updates) opens a pull request with them. The
 image is tagged with the version of webhook.

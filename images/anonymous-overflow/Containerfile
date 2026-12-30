@@ -1,5 +1,5 @@
-# AnonymousOverflow, a Stack Overflow frontend. This is the canine.tools fork, which can use
-# FlareSolverr. It has no releases, so VERSION is the date of the commit.
+# AnonymousOverflow, a Stack Overflow frontend. It has no releases, so VERSION is the date of
+# the commit.
 ARG VERSION=2026.12.27
 ARG REVISION=58814cfb8c8ee2c58c30276dc4b53dedc9a86750
 

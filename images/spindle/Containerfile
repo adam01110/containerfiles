@@ -30,6 +30,7 @@ RUN CGO_ENABLED=1 CGO_LDFLAGS=-L/usr/local/lib go build -trimpath \
     -o /out/usr/bin/spindle ./cmd/spindle
 
 FROM docker.io/library/alpine:3.24 AS git
+# releases: https://git.kernel.org/pub/scm/git/git.git
 ARG GIT_VERSION=2.56.1
 ARG GIT_SHA256=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
 RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \

@@ -18,7 +18,7 @@ Container images for the things I run, built as static musl binaries on
 
 | Image | Program |
 | --- | --- |
-| [`anonymous-overflow`](images/anonymous-overflow/README.md) | [AnonymousOverflow](https://git.canine.tools/canine.tools/anonymous_overflow), a Stack Overflow frontend |
+| [`anonymous-overflow`](images/anonymous-overflow/README.md) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow), a Stack Overflow frontend |
 | [`breezewiki`](images/breezewiki/README.md) | [BreezeWiki](https://gitdab.com/cadence/breezewiki), a Fandom frontend |
 | [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
 | [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
@@ -62,13 +62,25 @@ healthcheck:
 Every day between 04:00 and 05:00 Amsterdam time, the
 [`update-images`](.tangled/workflows/update-images.yml) workflow runs
 [`scripts/update.sh`](scripts/update.sh) and opens a pull request if anything changed. The
-script pins the base images to their current digests and runs each image's own
-`update.sh`, if it has one, to update the program. The description lists what
-changed. A pull request that is still open gets a new round instead.
+script pins the base images to their current digests and the programs to their
+latest versions. The description lists what changed. A pull request that is still
+open gets a new round instead.
 
-Merging it starts [`publish-images`](.tangled/workflows/publish-images.yml),
-which builds every image and pushes them. Any other push to `main` that changes
-a Containerfile, a file it copies in or the health check does the same.
+The script reads what to update from each `Containerfile`:
+
+- `VERSION` and `REVISION` follow the repository in the
+  `org.opencontainers.image.source` label. If the build clones
+  `--branch "v$VERSION"`, with or without the `v`, they're set to the latest
+  stable release. Otherwise they're set to the date and hash of the last commit.
+- Any other program needs `ARG <NAME>_VERSION=` and `ARG <NAME>_SHA256=`, and an
+  `ADD --checksum=sha256:$<NAME>_SHA256` that downloads it. A
+  `# releases: <repository>` comment directly above the version says where to
+  look for releases. The checksum is computed from the download.
+
+Merging the pull request starts
+[`publish-images`](.tangled/workflows/publish-images.yml), which builds every
+image and pushes them. Any other push to `main` that changes a Containerfile, a
+file it copies in or the health check does the same.
 
 Every Friday at 08:00 Amsterdam time,
 [`update-pins`](.tangled/workflows/update-pins.yml) opens a pull request with new
