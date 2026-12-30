@@ -18,6 +18,7 @@ Container images for the things I run, built as static musl binaries on
 
 | Image | Program |
 | --- | --- |
+| [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
 | [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
 
 Each image has its own README with how to run it. They're published under
@@ -65,7 +66,7 @@ changed. A pull request that is still open gets a new round instead.
 
 Merging it starts [`publish-images`](.tangled/workflows/publish-images.yml),
 which builds every image and pushes them. Any other push to `main` that changes
-a Containerfile or the health check does the same.
+a Containerfile, a file it copies in or the health check does the same.
 
 Every Friday at 08:00 Amsterdam time,
 [`update-pins`](.tangled/workflows/update-pins.yml) opens a pull request with new

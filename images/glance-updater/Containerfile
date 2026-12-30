@@ -1,0 +1,62 @@
+# Webhook that updates a Glance config checkout. The updater runs git, so a static
+# git ships too.
+ARG VERSION=2.8.3
+ARG REVISION=f78eeeca7d2d5f4af2e792d1df5c6e2b0c922dad
+
+FROM docker.io/library/golang:1.27-alpine AS webhook
+ARG VERSION
+ARG REVISION
+RUN apk add --no-cache git
+RUN git clone --depth 1 --branch "$VERSION" https://github.com/adnanh/webhook /src \
+    && test "$(git -C /src rev-parse HEAD)" = "$REVISION"
+WORKDIR /src
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/webhook .
+
+FROM docker.io/library/golang:1.27-alpine AS updater
+WORKDIR /src
+COPY main.go .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/update-glance main.go
+
+FROM docker.io/library/alpine:3.24 AS git
+ARG GIT_VERSION=2.98.0
+ARG GIT_SHA256=e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
+RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \
+    brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
+    openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
+ADD --checksum=sha256:$GIT_SHA256 https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz /tmp/git.tar.xz
+RUN mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
+WORKDIR /git
+# libidn2.a also defines error(), so libgit.a has to come first in the link.
+RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
+    CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
+    NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
+    git git-remote-http
+RUN strip git git-remote-http \
+    && install -D git /out/usr/bin/git \
+    && install -D git-remote-http /out/usr/libexec/git-core/git-remote-http \
+    && ln -s git-remote-http /out/usr/libexec/git-core/git-remote-https \
+    && ln -s ../../bin/git /out/usr/libexec/git-core/git
+
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/glance-updater/README.md \
+    org.opencontainers.image.title=glance-updater \
+    org.opencontainers.image.source=https://github.com/adnanh/webhook \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=git /out/ /
+COPY --from=webhook /out/ /
+COPY --from=updater /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+COPY hooks.json.tmpl /usr/share/webhook/
+ENV HEALTHCHECK_URL=http://127.0.0.1:9000/
+# Only the default user can read /home/nonroot, and git warns if it can't.
+ENV HOME=/
+EXPOSE 9000
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/webhook"]
+CMD ["-hooks=/usr/share/webhook/hooks.json.tmpl", "-template", "-http-methods=POST", "-verbose"]
