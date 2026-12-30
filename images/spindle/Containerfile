@@ -1,0 +1,64 @@
+# Tangled spindle, the CI runner. It shells out to git, so a static git ships too.
+ARG VERSION=1.20.2
+ARG REVISION=cb737fdd78d9c4efd7d284495df643d204840fe9
+
+FROM docker.io/library/golang:1.27-alpine AS source
+ARG VERSION
+ARG REVISION
+RUN apk add --no-cache git
+RUN git clone --depth 1 --branch "v$VERSION" https://tangled.org/tangled.org/core /src \
+    && test "$(git -C /src rev-parse HEAD)" = "$REVISION"
+WORKDIR /src
+RUN go mod download
+# The Rust library has to match the Go wrapper, so take it from the same module.
+RUN cp -r "$(go list -m -f '{{.Dir}}' tangled.org/ptr.pet/hydrant)" /hydrant \
+    && chmod -R u+w /hydrant
+
+FROM docker.io/library/rust:1.99-alpine AS hydrant
+RUN apk add --no-cache build-base cmake git linux-headers perl
+COPY --from=source /hydrant /hydrant
+WORKDIR /hydrant
+RUN rm -f rust-toolchain.toml \
+    && cargo build --release --locked -p hydrant-ffi
+
+FROM source AS spindle
+RUN apk add --no-cache build-base
+COPY --from=hydrant /hydrant/target/release/libhydrant_ffi.a /usr/local/lib/
+RUN CGO_ENABLED=1 CGO_LDFLAGS=-L/usr/local/lib go build -trimpath \
+        -tags netgo,osusergo,sqlite_omit_load_extension \
+        -ldflags "-s -w -linkmode external -extldflags -static -X tangled.org/core/spindle/xrpc.wireVersion=v$VERSION" \
+        -o /out/usr/bin/spindle ./cmd/spindle
+
+FROM docker.io/library/alpine:3.24 AS git
+ARG GIT_VERSION=2.56.1
+ARG GIT_SHA256=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \
+        brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
+        openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
+RUN wget -O /tmp/git.tar.xz "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" \
+    && echo "$GIT_SHA256  /tmp/git.tar.xz" | sha256sum -c \
+    && mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
+WORKDIR /git
+# libidn2.a also defines error(), so libgit.a has to come first in the link.
+RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
+        CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
+        NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
+        git git-remote-http
+RUN strip git git-remote-http \
+    && install -D git /out/usr/bin/git \
+    && install -D git-remote-http /out/usr/libexec/git-core/git-remote-http \
+    && ln -s git-remote-http /out/usr/libexec/git-core/git-remote-https \
+    && ln -s ../../bin/git /out/usr/libexec/git-core/git
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+ARG REVISION
+LABEL org.opencontainers.image.title=spindle \
+      org.opencontainers.image.source=https://tangled.org/tangled.org/core \
+      org.opencontainers.image.version=$VERSION \
+      org.opencontainers.image.revision=$REVISION
+COPY --from=git /out/ /
+COPY --from=spindle /out/ /
+WORKDIR /app
+EXPOSE 6555
+ENTRYPOINT ["/usr/bin/spindle"]
