@@ -25,25 +25,25 @@ FROM source AS spindle
 RUN apk add --no-cache build-base
 COPY --from=hydrant /hydrant/target/release/libhydrant_ffi.a /usr/local/lib/
 RUN CGO_ENABLED=1 CGO_LDFLAGS=-L/usr/local/lib go build -trimpath \
-        -tags netgo,osusergo,sqlite_omit_load_extension \
-        -ldflags "-s -w -linkmode external -extldflags -static -X tangled.org/core/spindle/xrpc.wireVersion=v$VERSION" \
-        -o /out/usr/bin/spindle ./cmd/spindle
+    -tags netgo,osusergo,sqlite_omit_load_extension \
+    -ldflags "-s -w -linkmode external -extldflags -static -X tangled.org/core/spindle/xrpc.wireVersion=v$VERSION" \
+    -o /out/usr/bin/spindle ./cmd/spindle
 
 FROM docker.io/library/alpine:3.24 AS git
 ARG GIT_VERSION=2.56.1
 ARG GIT_SHA256=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
 RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \
-        brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
-        openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
+    brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
+    openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
 RUN wget -O /tmp/git.tar.xz "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" \
     && echo "$GIT_SHA256  /tmp/git.tar.xz" | sha256sum -c \
     && mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
 WORKDIR /git
 # libidn2.a also defines error(), so libgit.a has to come first in the link.
 RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
-        CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
-        NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
-        git git-remote-http
+    CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
+    NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
+    git git-remote-http
 RUN strip git git-remote-http \
     && install -D git /out/usr/bin/git \
     && install -D git-remote-http /out/usr/libexec/git-core/git-remote-http \
@@ -54,9 +54,9 @@ FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
 ARG REVISION
 LABEL org.opencontainers.image.title=spindle \
-      org.opencontainers.image.source=https://tangled.org/tangled.org/core \
-      org.opencontainers.image.version=$VERSION \
-      org.opencontainers.image.revision=$REVISION
+    org.opencontainers.image.source=https://tangled.org/tangled.org/core \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
 COPY --from=git /out/ /
 COPY --from=spindle /out/ /
 WORKDIR /app

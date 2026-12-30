@@ -13,7 +13,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/app .
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
 LABEL org.opencontainers.image.title=app \
-      org.opencontainers.image.source=https://example.com/app \
-      org.opencontainers.image.version=$VERSION
+    org.opencontainers.image.source=https://example.com/app \
+    org.opencontainers.image.version=$VERSION
 COPY --from=build /out/ /
 ENTRYPOINT ["/usr/bin/app"]
