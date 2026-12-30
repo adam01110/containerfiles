@@ -1,0 +1,19 @@
+# Copy to images/<name>/Containerfile. build.sh reads VERSION for the tag and
+# fails the build if a binary is dynamic, a shell is present, or USER is root.
+ARG VERSION=0.0.0
+
+# Alpine is only the build stage, so C dependencies link against static musl.
+FROM docker.io/library/golang:1.27-alpine AS build
+ARG VERSION
+RUN apk add --no-cache git
+RUN git clone --depth 1 --branch "v$VERSION" https://example.com/app /src
+WORKDIR /src
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/app .
+
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG VERSION
+LABEL org.opencontainers.image.title=app \
+      org.opencontainers.image.source=https://example.com/app \
+      org.opencontainers.image.version=$VERSION
+COPY --from=build /out/ /
+ENTRYPOINT ["/usr/bin/app"]
