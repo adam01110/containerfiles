@@ -54,7 +54,9 @@ FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
 ARG REVISION
-LABEL org.opencontainers.image.title=spindle \
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/spindle/README.md \
+    org.opencontainers.image.title=spindle \
     org.opencontainers.image.source=https://tangled.org/tangled.org/core \
     org.opencontainers.image.version=$VERSION \
     org.opencontainers.image.revision=$REVISION

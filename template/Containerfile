@@ -14,7 +14,9 @@ FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
-LABEL org.opencontainers.image.title=app \
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/app/README.md \
+    org.opencontainers.image.title=app \
     org.opencontainers.image.source=https://example.com/app \
     org.opencontainers.image.version=$VERSION
 COPY --from=build /out/ /
