@@ -18,13 +18,18 @@ FROM docker.io/library/rust:1.99-alpine AS hydrant
 RUN apk add --no-cache build-base cmake git linux-headers perl
 COPY --from=source /hydrant /hydrant
 WORKDIR /hydrant
+# chacha20 0.10.0 crashes on CPUs without SSE4.1. This fails once upstream updates it, and
+# can go then.
 RUN rm -f rust-toolchain.toml \
-    && cargo build --release --locked -p hydrant-ffi
+    && cargo update chacha20@0.10.0 --precise 0.10.2
+# Upstream uses thin LTO. Keep its unwinding, because it catches panics.
+RUN CARGO_PROFILE_RELEASE_LTO=fat cargo build --release --locked -p hydrant-ffi
 
 FROM source AS spindle
 RUN apk add --no-cache build-base
 COPY --from=hydrant /hydrant/target/release/libhydrant_ffi.a /usr/local/lib/
-RUN CGO_ENABLED=1 CGO_LDFLAGS=-L/usr/local/lib go build -trimpath \
+RUN CGO_ENABLED=1 CGO_CFLAGS='-O3 -flto=auto -flto-partition=none' \
+    CGO_LDFLAGS='-O3 -flto=auto -flto-partition=none -L/usr/local/lib' go build -trimpath \
     -tags netgo,osusergo,sqlite_omit_load_extension \
     -ldflags "-s -w -linkmode external -extldflags -static -X tangled.org/core/spindle/xrpc.wireVersion=v$VERSION" \
     -o /out/usr/bin/spindle ./cmd/spindle
@@ -39,8 +44,11 @@ RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz 
 ADD --checksum=sha256:$GIT_SHA256 https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz /tmp/git.tar.xz
 RUN mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
 WORKDIR /git
-# libidn2.a also defines error(), so libgit.a has to come first in the link.
-RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
+# libidn2.a also defines error(), so libgit.a has to come first in the link. With LTO, GCC
+# can't inline the fortified fwrite() that it turns constant fprintf() and fputs() calls into.
+RUN make -j"$(nproc)" prefix=/usr AR=gcc-ar \
+    CFLAGS='-O3 -flto=auto -flto-partition=none -fno-builtin-fprintf -fno-builtin-fputs' \
+    LDFLAGS=-static \
     CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
     NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
     git git-remote-http

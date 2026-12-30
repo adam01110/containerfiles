@@ -25,7 +25,8 @@ Container images for the things I run, built as static musl binaries on
 
 Each image has its own README with how to run it. They're published under
 `atcr.io/adam0.dev`, tagged with the program's version and `latest`, and only
-built for `x86_64`. They have no shell or package manager.
+built for `x86_64`, where they run on any CPU. They have no shell or package
+manager.
 
 ## Building
 

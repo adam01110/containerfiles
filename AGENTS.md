@@ -20,6 +20,11 @@ If you change a template, update the existing images to match.
 - The final stage is `gcr.io/distroless/static-debian13:nonroot`. Every binary
   has to be static, and there can't be a shell or a root user.
   `scripts/build.sh` checks this.
+- Optimise for speed. Rust gets `opt-level=3`, fat LTO and one codegen unit. C
+  gets `-O3 -flto=auto -flto-partition=none`, and `AR=gcc-ar` if it makes
+  archives. Go has no such flags.
+- The images have to run on every x86-64 CPU, so don't set `-march`,
+  `target-cpu` or `GOAMD64`.
 - Keep all the labels from the template. `io.atcr.readme` points at the README
   of the image, and `scripts/update.sh` reads `org.opencontainers.image.source`.
 - `scripts/update.sh` finds versions by pattern, so keep the forms the template

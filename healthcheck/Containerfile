@@ -2,7 +2,7 @@
 FROM docker.io/library/rust:1.99-alpine AS build
 WORKDIR /src
 COPY main.rs .
-RUN rustc --edition 2024 -C opt-level=z -C lto -C codegen-units=1 -C panic=abort \
+RUN rustc --edition 2024 -C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort \
     -C strip=symbols -o /healthcheck main.rs
 
 FROM scratch

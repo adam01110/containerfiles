@@ -16,11 +16,13 @@ WORKDIR /dl
 RUN nm -g --defined-only /usr/lib/libssl.a /usr/lib/libcrypto.a /usr/lib/libsqlite3.a > nm.txt \
     && awk '$2 == "T" { print "SYMBOL(" $3 ")" }' nm.txt > symbols.h \
     && LC_ALL=C sort -u -o symbols.h symbols.h \
-    && gcc -O2 -Wall -Werror -c dl.c
+    && gcc -O3 -flto=auto -flto-partition=none -Wall -Werror -c dl.c
 WORKDIR /racket/src
 RUN ./configure --prefix=/usr --disable-docs --enable-csonly --enable-csdefault \
         --enable-libz --enable-liblz4 \
-        CFLAGS='-O2 -D_GNU_SOURCE' LDFLAGS=-static LIBS='/dl/dl.o -lssl -lcrypto -lsqlite3 -lm' \
+        AR=gcc-ar RANLIB=gcc-ranlib \
+        CFLAGS='-O3 -flto=auto -flto-partition=none -D_GNU_SOURCE' LDFLAGS=-static \
+    LIBS='/dl/dl.o -lssl -lcrypto -lsqlite3 -lm' \
     && make -j"$(nproc)" \
     && make install
 

@@ -16,7 +16,7 @@ FROM docker.io/library/rust:1.99-alpine AS updater
 WORKDIR /src
 COPY main.rs .
 RUN mkdir -p /out/usr/bin \
-    && rustc --edition 2024 -C opt-level=z -C lto -C codegen-units=1 -C panic=abort \
+    && rustc --edition 2024 -C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort \
         -C strip=symbols -o /out/usr/bin/update-glance main.rs
 
 FROM docker.io/library/alpine:3.24 AS git
@@ -29,8 +29,11 @@ RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz 
 ADD --checksum=sha256:$GIT_SHA256 https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz /tmp/git.tar.xz
 RUN mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
 WORKDIR /git
-# libidn2.a also defines error(), so libgit.a has to come first in the link.
-RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
+# libidn2.a also defines error(), so libgit.a has to come first in the link. With LTO, GCC
+# can't inline the fortified fwrite() that it turns constant fprintf() and fputs() calls into.
+RUN make -j"$(nproc)" prefix=/usr AR=gcc-ar \
+    CFLAGS='-O3 -flto=auto -flto-partition=none -fno-builtin-fprintf -fno-builtin-fputs' \
+    LDFLAGS=-static \
     CURL_LDFLAGS="libgit.a $(pkg-config --static --libs libcurl)" \
     NO_EXPAT=1 NO_GETTEXT=1 NO_PERL=1 NO_PYTHON=1 NO_REGEX=NeedsStartEnd NO_RUST=1 NO_TCLTK=1 \
     git git-remote-http
