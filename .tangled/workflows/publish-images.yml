@@ -2,7 +2,7 @@
 when:
   - event: ["push"]
     branch: ["main"]
-    paths: ["healthcheck/**", "images/*/Containerfile", "images/*/main.go", "images/*/hooks.json.tmpl", "images/*/dl.c", "images/*/page-captcha.rkt"]
+    paths: ["healthcheck/**", "images/*/Containerfile", "images/*/main.rs", "images/*/hooks.json.tmpl", "images/*/dl.c", "images/*/page-captcha.rkt"]
   - event: ["manual"]
 engine: "microvm"
 image: "nixos"

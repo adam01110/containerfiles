@@ -45,7 +45,6 @@
 
         # Everything else.
         # keep-sorted start
-        gofmt.enable = true;
         keep-sorted.enable = true;
         rumdl-check.enable = true;
         rumdl-format.enable = true;
