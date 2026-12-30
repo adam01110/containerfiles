@@ -5,6 +5,8 @@ COPY main.rs .
 RUN rustc --edition 2024 -C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort \
     -C strip=symbols -o /healthcheck main.rs
 
+# Only other images use this one, so it has no labels.
+# hadolint ignore=DL3049
 FROM scratch
 COPY --from=build /healthcheck /healthcheck
 USER 65532:65532

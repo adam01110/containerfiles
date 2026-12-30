@@ -1,0 +1,3 @@
+enable=all
+# Braces are only needed where the name would run into the text after it.
+disable=SC2250

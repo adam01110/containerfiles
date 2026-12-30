@@ -1,0 +1,20 @@
+---
+Checks:
+  - "-*"
+  - "bugprone-*"
+  - "cert-*"
+  - "clang-analyzer-*"
+  - "clang-diagnostic-*"
+  - "concurrency-*"
+  - "misc-*"
+  - "performance-*"
+  - "portability-*"
+  - "readability-*"
+  # It wants parentheses around names that a macro declares.
+  - "-bugprone-macro-parentheses"
+  # Functions that replace libc's have to be visible to the linker.
+  - "-misc-use-internal-linkage"
+  # Single statements don't need braces here.
+  - "-readability-braces-around-statements"
+WarningsAsErrors: "*"
+ExtraArgs: ["-std=c23", "-Wall", "-Wextra"]

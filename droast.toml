@@ -1,10 +1,12 @@
+preset = "strict"
 fail-on = "info"
 no-roast = true
 skip = [
-  "DF012", # Podman drops HEALTHCHECK from OCI images, so it goes in Compose.
-  "DF022", # Not every program listens on a port.
-  "DF033", # The build contexts only contain a Containerfile.
-  "DF052", # Alpine drops old package versions, so pins break builds.
+  "DF012",  # Podman drops HEALTHCHECK from OCI images, so it goes in Compose.
+  "DF022",  # Not every program listens on a port.
+  "DF033",  # The build contexts only contain a Containerfile.
+  "DF052",  # Alpine drops old package versions, so pins break builds.
+  "DF091",  # Comments that ignore a Hadolint rule say why.
 ]
 
 [shellcheck]

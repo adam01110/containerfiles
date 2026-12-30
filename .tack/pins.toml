@@ -17,3 +17,18 @@ group = "core"
 [inputs.treefmt-nix]
 url = "github:numtide/treefmt-nix"
 group = "dev"
+
+[inputs.racket-fmt]
+url = "github:sorawee/fmt"
+type = "fetch"
+group = "dev"
+
+[inputs.racket-pretty-expressive]
+url = "github:sorawee/pretty-expressive"
+type = "fetch"
+group = "dev"
+
+[inputs.racket-review]
+url = "github:Bogdanp/racket-review"
+type = "fetch"
+group = "dev"

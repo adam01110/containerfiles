@@ -4,14 +4,14 @@
 (require (only-in web-server/dispatchers/dispatch next-dispatcher)
          "config.rkt")
 
-(provide
- page-captcha
- page-captcha-image
- page-captcha-verify)
+(provide page-captcha
+         page-captcha-image
+         page-captcha-verify)
 
 (when (config-true? 'captcha::enabled)
   (raise-user-error "captcha::enabled is not supported by this image"))
 
-(define (page-captcha _req) (next-dispatcher))
+(define (page-captcha _req)
+  (next-dispatcher))
 (define page-captcha-image page-captcha)
 (define page-captcha-verify page-captcha)

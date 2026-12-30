@@ -65,6 +65,8 @@ container=$("$engine" create "$image:$version")
 "$engine" export "$container" | tar -x -C "$root"
 
 failed=0
+# The wait below checks find's exit status.
+# shellcheck disable=SC2312
 while IFS= read -r -d '' file; do
   if headers=$(readelf --program-headers "$file" 2>/dev/null) && grep -q INTERP <<<"$headers"; then
     echo "dynamic binary: ${file#"$root"}" >&2

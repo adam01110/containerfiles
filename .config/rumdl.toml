@@ -1,3 +1,8 @@
+[global]
+enable = ["ALL"]
+# MD063 also lowercases names, such as Docker, in sentence case.
+disable = ["MD063"]
+
 # Every image README follows template/README.md. Extra sections go before Updating.
 [MD043]
 headings = [

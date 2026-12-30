@@ -1,0 +1,7 @@
+---
+# The Linux kernel's indentation, with longer lines.
+BasedOnStyle: LLVM
+ColumnLimit: 90
+IndentWidth: 8
+TabWidth: 8
+UseTab: AlignWithSpaces

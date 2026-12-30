@@ -36,8 +36,8 @@ If you change a template, update the existing images to match.
 
 - Keep the headings of the template in the same order: Running it,
   Configuration, Permissions, Updating. Sections that only one image needs go
-  between Permissions and Updating. `.rumdl.toml` enforces this, so don't change
-  it to make a README pass.
+  between Permissions and Updating. `.config/rumdl.toml` enforces this, so
+  don't change it to make a README pass.
 - Remove the template's comments.
 - List every environment variable the programs read, with its default and a
   description. Take them from the source at the pinned revision, because

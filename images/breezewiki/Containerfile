@@ -3,6 +3,8 @@ ARG VERSION=2026.12.09
 ARG REVISION=8900b33babbc967a95f170a7edd9e0e5d9ca6bdc
 
 # Alpine's Racket is dynamic, and raco exe copies the binary it runs on.
+# Hadolint wants the labels here because the next stage starts from this one.
+# hadolint ignore=DL3049
 FROM docker.io/library/alpine:3.24 AS racket
 # releases: https://github.com/racket/racket
 ARG RACKET_VERSION=9.4

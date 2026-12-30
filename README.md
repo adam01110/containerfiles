@@ -1,4 +1,4 @@
-<!-- rumdl-disable MD023 MD033 MD041 -->
+<!-- rumdl-disable MD033 MD041 -->
 
 <div align="center">
 

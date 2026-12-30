@@ -3,6 +3,9 @@
     "flake-parts": "github:hercules-ci/flake-parts",
     "import-tree": "github:denful/import-tree",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst",
+    "racket-fmt": "github:sorawee/fmt",
+    "racket-pretty-expressive": "github:sorawee/pretty-expressive",
+    "racket-review": "github:Bogdanp/racket-review",
     "treefmt-nix": "github:numtide/treefmt-nix"
   },
   "flake-parts": {
@@ -29,6 +32,45 @@
     "rev": "6c59ec34264d197018d9025e28ee7dbfca99c74b",
     "narHash": "sha256-TCCrZ8vZRnbCveyCF71evAC2beA7xWrMerIglfLyb3I=",
     "lastModified": 1798555731
+  },
+  "racket-fmt": {
+    "type": "github",
+    "owner": "sorawee",
+    "repo": "fmt",
+    "rev": "4e1ed68e596e656960b44a8244bb33eb4e65ec64",
+    "narHash": "sha256-zwcjNvK2qcKfsXb2mlQQNOHI2niMMPI9wx9YeEz+XTo=",
+    "lastModified": 1776085491,
+    "archive": {
+      "hash": "sha256-3ImtvvDVw3Wlz2YxJFch+jaHi+djdLx4Q34URltmLuE=",
+      "outHash": "sha256-AI4VKXqMQlJQ9kjBs35Z4NJdw0hUxauFF2B5p6TDVRU="
+    },
+    "public": true
+  },
+  "racket-pretty-expressive": {
+    "type": "github",
+    "owner": "sorawee",
+    "repo": "pretty-expressive",
+    "rev": "8cdb90b6a86d30715de309e4fbc86ac72b5f0715",
+    "narHash": "sha256-E940t2BRLJWHTzcCNAG3jLR4NpekhiUHrVKNArW316w=",
+    "lastModified": 1796311847,
+    "archive": {
+      "hash": "sha256-LE6bVq9iVRXZJgVUAbw9zdsbx85+oRbpWd8241MVNwc=",
+      "outHash": "sha256-+/xEkBceQeqV44OhuUXu+mVwuEyXPONJs41QsSQ8GPU="
+    },
+    "public": true
+  },
+  "racket-review": {
+    "type": "github",
+    "owner": "Bogdanp",
+    "repo": "racket-review",
+    "rev": "8513e3c6646bd649113bdcb4b477cb866868ae18",
+    "narHash": "sha256-v/RI+7Ulc5NhVBzSIvilzm7kkBg8fg1C2EVw/tmREuA=",
+    "lastModified": 1796225269,
+    "archive": {
+      "hash": "sha256-pcNr3+ymUqAbUoJ13cOecVbJs4jsXZMjqOgTipBFQOw=",
+      "outHash": "sha256-LIUmPpv4CydDRDxdLlUGIL4QNRKlUAY6TCqQoeBy4Xo="
+    },
+    "public": true
   },
   "treefmt-nix": {
     "type": "github",

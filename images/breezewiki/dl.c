@@ -34,8 +34,8 @@ void *dlopen(const char *file, int mode) {
 
 void *dlsym(void *handle, const char *name) {
 	(void)handle;
-	const struct symbol *found = bsearch(name, symbols, sizeof symbols / sizeof *symbols,
-	                                     sizeof *symbols, compare);
+	const struct symbol *found = bsearch(
+	    name, symbols, sizeof symbols / sizeof *symbols, sizeof *symbols, compare);
 	if (found)
 		return found->address;
 	error = "symbol is not linked into this static binary";

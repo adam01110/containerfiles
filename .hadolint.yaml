@@ -4,3 +4,16 @@ ignored:
   - DL3018
   # Separate RUN steps keep slow downloads and compiles cached.
   - DL3059
+failure-threshold: style
+trustedRegistries:
+  - docker.io
+  - gcr.io
+  - localhost
+# These are the labels from template/Containerfile.
+strict-labels: true
+label-schema:
+  io.atcr.readme: url
+  org.opencontainers.image.title: text
+  org.opencontainers.image.source: url
+  org.opencontainers.image.version: text
+  org.opencontainers.image.revision: text

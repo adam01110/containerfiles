@@ -1,0 +1,14 @@
+---
+extends: default
+rules:
+  empty-values: enable
+  float-values:
+    forbid-inf: true
+    forbid-nan: true
+    require-numeral-before-decimal: true
+  # Yamlfmt decides the layout.
+  line-length: disable
+  octal-values: enable
+  quoted-strings:
+    quote-type: double
+    required: false
