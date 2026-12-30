@@ -1,2 +1,3 @@
 .build-cache/
+.direnv/
 .rumdl_cache/
