@@ -33,6 +33,10 @@ RUN git init -q \
     && git fetch -q --depth 1 https://gitdab.com/cadence/breezewiki "$REVISION" \
     && git checkout -q FETCH_HEAD
 COPY page-captcha.rkt src/
+# Racket closes the offline database after the request that opens it, and later ones fail.
+# Open it at startup whenever offline mode is on, not only with feature_offline::only.
+RUN sed -i "/^(when (config-true? 'feature_offline::only)/s/only/enabled/" src/page-wiki-offline.rkt \
+    && grep -q "^(when (config-true? 'feature_offline::enabled)" src/page-wiki-offline.rkt
 # Setup would also compile unused packages that need Cairo, so skip it. raco make compiles
 # only what BreezeWiki imports.
 RUN raco pkg install --batch --auto --no-setup --skip-installed --link /app \
