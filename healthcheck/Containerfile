@@ -1,8 +1,9 @@
 # Shared health check. scripts/build.sh builds this first, so images can copy it in.
-FROM docker.io/library/golang:1.27-alpine AS build
+FROM docker.io/library/rust:1.99-alpine AS build
 WORKDIR /src
-COPY main.go .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /healthcheck main.go
+COPY main.rs .
+RUN rustc --edition 2024 -C opt-level=z -C lto -C codegen-units=1 -C panic=abort \
+    -C strip=symbols -o /healthcheck main.rs
 
 FROM scratch
 COPY --from=build /healthcheck /healthcheck

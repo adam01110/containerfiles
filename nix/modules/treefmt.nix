@@ -49,6 +49,7 @@
         keep-sorted.enable = true;
         rumdl-check.enable = true;
         rumdl-format.enable = true;
+        rustfmt.enable = true;
         taplo.enable = true;
         # keep-sorted end
 

@@ -51,9 +51,10 @@ Every image README has the headings of the template in the same order, and
 `nix flake check` fails if one doesn't. Sections that only one image needs go
 between Permissions and Updating.
 
-Images can share the static [`healthcheck`](healthcheck/main.go) program, which
-requests `HEALTHCHECK_URL` and fails unless it gets a 2xx response. The template
-shows how to copy it in. Podman leaves `HEALTHCHECK` out of OCI images, so
+Images can share the static [`healthcheck`](healthcheck/main.rs) program, which
+requests `HEALTHCHECK_URL` and fails unless it gets a 2xx response. The URL has
+to be plain `http://`, and redirects count as failures. The template shows how to
+copy it in. Podman leaves `HEALTHCHECK` out of OCI images, so
 Compose has to call it:
 
 ```yaml
