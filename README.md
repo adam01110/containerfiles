@@ -1,41 +1,58 @@
+<!-- rumdl-disable MD023 MD033 MD041 -->
+
+<div align="center">
+
 # containerfiles
 
-Container images for things I run. Every image is static musl binaries on
-Google's `distroless/static`: no shell, no libc, no package manager, and a
-non-root user (uid 65532). Alpine is used only to compile.
+Container images for the things I run, built as static musl binaries on
+[distroless](https://github.com/GoogleContainerTools/distroless).
 
-| Image | Published as |
+[![Nix](https://img.shields.io/badge/Nix-flakes-8ec07c?style=flat-square&labelColor=504945&logo=nixos&logoColor=ebdbb2)](https://nixos.wiki/wiki/Flakes)
+[![Podman](https://img.shields.io/badge/Podman-builds-d3869b?style=flat-square&labelColor=504945&logo=podman&logoColor=ebdbb2)](https://podman.io)
+[![Distroless](https://img.shields.io/badge/distroless-static-83a598?style=flat-square&labelColor=504945)](https://github.com/GoogleContainerTools/distroless)
+[![ATCR](https://img.shields.io/badge/ATCR-registry-fabd2f?style=flat-square&labelColor=504945)](https://atcr.io)
+
+</div>
+
+<!-- rumdl-enable MD023 MD033 MD041 -->
+
+| Image | Program |
 | --- | --- |
-| [spindle](images/spindle/Containerfile) | `atcr.io/adam0.dev/spindle` |
+| [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
 
-## Build and publish
+Each image has its own README with how to run it. They're published under
+`atcr.io/adam0.dev`, tagged with the program's version and `latest`, and only
+built for `x86_64`. They have no shell or package manager.
 
-```sh
-./build.sh spindle          # build and check
-podman login atcr.io -u adam0.dev   # atproto app password
-./build.sh spindle --push   # also push :<version> and :latest
+## Building
+
+You need Podman and `readelf`, which is in the Nix development shell.
+
+```console
+./build.sh spindle
+./build.sh spindle --push
 ```
 
-Needs `podman` and `readelf`. The build fails if an image contains a
-dynamically linked binary or a shell, or runs as root. Set `REGISTRY` to push
-somewhere other than `atcr.io/adam0.dev`.
+The script refuses images that contain a dynamic binary or a shell, or that run
+as root. To push, first log in with `podman login atcr.io`. `REGISTRY` changes
+where it pushes, and the default is `atcr.io/adam0.dev`.
 
-## Add an image
+To add an image, copy [`template/Containerfile`](template/Containerfile) to
+`images/<name>/Containerfile` and change the build stage. The first
+`ARG VERSION=` becomes the tag. Put the usage docs in a `README.md` next to it
+and link that in the table above.
 
-Copy `template/Containerfile` to `images/<name>/Containerfile`. The final stage
-must be `FROM gcr.io/distroless/static-debian13:nonroot`, which provides CA
-certificates, time zones, `/tmp` and the non-root user.
+Images can share the static [`healthcheck`](healthcheck/main.go) program, which
+requests `HEALTHCHECK_URL` and fails unless it gets a 2xx response. The template
+shows how to copy it in. Podman leaves `HEALTHCHECK` out of OCI images, so
+Compose has to call it:
 
-`ARG VERSION` sets the image tag.
+```yaml
+healthcheck:
+  test: ["CMD", "healthcheck"]
+```
 
-## spindle
+## Development
 
-State goes in `/app`: `spindle.db`, `repos/` and `hydrant/`. Logs go in
-`/var/log/spindle`. Mount both, writable by the uid the container runs as. It
-refuses to start without a signing key at `SPINDLE_SERVER_KEY_PATH`.
-
-The image ships `spindle` and `git` only. The microVM engine runs QEMU,
-slirp4netns and other tools from `PATH`, so mount those from the host. Health
-checks also need a host tool, such as a mounted `curl`.
-
-To update, change `VERSION` and set `REVISION` to the commit that tag points to.
+`nix fmt` runs all the formatters and linters, and `nix flake check` runs the
+same checks in CI. Neither builds the images.
