@@ -56,7 +56,7 @@ healthcheck:
 
 ## Updates
 
-Every day between 04:00 and 05:00 UTC, the
+Every day between 04:00 and 05:00 Amsterdam time, the
 [`update-images`](.tangled/workflows/update-images.yml) workflow runs
 [`scripts/update.sh`](scripts/update.sh) and opens a pull request if anything changed. The
 script pins the base images to their current digests and runs each image's own

@@ -3,6 +3,7 @@ when:
   - event: ["schedule"]
     schedule:
       - cron: "H 4 * * *"
+        timezone: "Europe/Amsterdam"
   - event: ["manual"]
 engine: "microvm"
 image: "nixos"
