@@ -92,10 +92,10 @@ from the same version as the container.
 ## Other settings
 
 These are the rest of the variables in the
-[Spindle reference](https://tangled.org/docs/reference/spindle-config/), plus two
-that it leaves out, `SPINDLE_SERVER_LIAR_PDS` and `SPINDLE_SERVER_FOSTER_KNOT`.
-Durations look like `5m` or `720h`, lists are separated by commas, and relative
-paths start from `/app`.
+[Spindle reference](https://tangled.org/docs/reference/spindle-config/), without
+deprecated ones, plus two that it leaves out, `SPINDLE_SERVER_LIAR_PDS` and
+`SPINDLE_SERVER_FOSTER_KNOT`. Durations look like `5m` or `720h`, lists are
+separated by commas, and relative paths start from `/app`.
 
 The libraries it uses read some standard variables too: `DOCKER_HOST`,
 `DOCKER_API_VERSION`, `DOCKER_CERT_PATH` and `DOCKER_TLS_VERIFY` for the `nixery`
@@ -256,7 +256,6 @@ This engine needs `SPINDLE_OIDC_ISSUER`, and Spindle refuses to start with a
 | `SPINDLE_ARTIFACT_STORES_DISK_DIR` | unset | Directory of the disk store |
 | `SPINDLE_ARTIFACT_STORES_S3_BUCKET` | unset | Bucket of the S3 store |
 | `SPINDLE_ARTIFACT_STORES_S3_REGION` | `us-east-1` | Region of the S3 store |
-| `SPINDLE_S3_LOG_BUCKET` | unset | Deprecated alias of `SPINDLE_ARTIFACT_STORES_S3_BUCKET` |
 
 ### Quotas
 

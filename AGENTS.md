@@ -38,6 +38,8 @@ If you change a template, update the existing images to match.
   description. Take them from the source at the pinned revision, because
   upstream docs can leave some out. Where the image sets a different default,
   list that one.
+- Leave out variables users shouldn't set, such as ones for features the image
+  doesn't support, ones only for the upstream developer, and deprecated ones.
 - Nothing checks the variables, so compare them with the source again when a
   version or an `ENV` changes.
 - Describe limits of the image, such as features that need a missing library.

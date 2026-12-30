@@ -28,10 +28,10 @@ services:
 ## Configuration
 
 <!--
-List every variable the programs read, with the required ones first and the defaults
-the image sets. Use "required" or "unset" when there's no default. If there are too many
-for one table, put the rest in an "Other settings" section after Permissions. Remove
-HEALTHCHECK_URL if the image has no health check.
+List every variable the programs read, except ones users shouldn't set, with the required
+ones first and the defaults the image sets. Use "required" or "unset" when there's no
+default. If there are too many for one table, put the rest in an "Other settings" section
+after Permissions. Remove HEALTHCHECK_URL if the image has no health check.
 -->
 
 | Variable | Default | Description |

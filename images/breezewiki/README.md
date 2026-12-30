@@ -33,10 +33,6 @@ services:
 | `BW_LOG_OUTGOING` | `true` | Log the requests to Fandom |
 | `BW_ACCESS_LOG::ENABLED` | `false` | Write an access log to `/app/storage/logs` |
 | `BW_DEBUG` | `false` | Debug mode, with more output and less browser caching |
-| `BW_INSTANCE_IS_OFFICIAL` | `false` | Say that the BreezeWiki developer runs the instance, so leave it off |
-| `BW_CAPTCHA::ENABLED` | `false` | Not supported by this image, see [Limitations](#limitations) |
-| `BW_CAPTCHA::LOG` | `false` | Only used by the captcha |
-| `BW_CAPTCHA::IP_HEADER` | unset | Only used by the captcha |
 | `BW_FEATURE_OFFLINE::ENABLED` | `false` | Serve archived wiki pages from `/app/storage`, see [Offline mode](#offline-mode) |
 | `BW_FEATURE_OFFLINE::ONLY` | `false` | With offline mode, don't get pages missing from the archive from Fandom |
 | `BW_FEATURE_OFFLINE::FORMAT` | `json.gz` | Format of the archived pages, `json` or `json.gz`. The archiver writes `json` |
