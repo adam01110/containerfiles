@@ -54,7 +54,7 @@ steps:
             --body "$(git log -1 --format=%b)"
       else
         tg pr create --repo "$TANGLED_REPO_REPO_DID" --head "$BRANCH" \
-          --base "$TANGLED_REPO_DEFAULT_BRANCH" --fill
+          --base "origin/$TANGLED_REPO_DEFAULT_BRANCH" --fill
       fi || {
         # Without the branch, the next run tries again.
         git push origin --delete "$BRANCH"
