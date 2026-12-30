@@ -8,7 +8,6 @@ when:
 engine: "microvm"
 image: "nixos"
 dependencies:
-  - "git+https://tangled.org/adam0.dev/nur?shallow=1#propose-pin-update"
   - "unstable#tangled-tg"
 steps:
   - name: "Open a pull request"
@@ -16,4 +15,5 @@ steps:
       set -euo pipefail
       git config user.name "spindle"
       git config user.email "spindle@zezura.xyz"
-      propose-pin-update
+      # Not a dependency, because spindle would keep reusing the first version.
+      nix run "git+https://tangled.org/adam0.dev/nur#propose-pin-update"
