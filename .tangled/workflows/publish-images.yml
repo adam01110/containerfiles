@@ -1,0 +1,27 @@
+---
+when:
+  - event: ["push"]
+    branch: ["main"]
+    paths: ["healthcheck/**", "images/*/Containerfile"]
+  - event: ["manual"]
+engine: "microvm"
+image: "nixos"
+virtualisation:
+  docker: true
+dependencies:
+  - binutils
+environment:
+  CONTAINER_ENGINE: "docker"
+steps:
+  - name: "Log in to the registry"
+    command: |
+      set -euo pipefail
+      printf '%s' "${APP_PASSWORD:?secret is not set}" |
+        docker login atcr.io --username adam0.dev --password-stdin
+  - name: "Build and push images"
+    command: |
+      set -euo pipefail
+      for file in images/*/Containerfile; do
+        name=$(basename "$(dirname "$file")")
+        ./scripts/build.sh "$name" --push
+      done

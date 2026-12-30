@@ -1,0 +1,61 @@
+---
+when:
+  - event: ["schedule"]
+    schedule:
+      - cron: "H 4 * * *"
+  - event: ["manual"]
+engine: "microvm"
+image: "nixos"
+dependencies:
+  - jq
+  - skopeo
+  - unstable#tangled-tg
+environment:
+  BRANCH: "update-images"
+steps:
+  - name: "Update images"
+    command: |
+      set -euo pipefail
+      git fetch --depth=1 origin "$TANGLED_REPO_DEFAULT_BRANCH"
+      git checkout -B "$BRANCH" FETCH_HEAD
+      ./scripts/update.sh
+      git diff
+  - name: "Open a pull request"
+    command: |
+      set -euo pipefail
+
+      if git diff --quiet; then
+        echo "images are already up to date"
+        exit 0
+      fi
+
+      git config user.name "spindle"
+      git config user.email "spindle@zezura.xyz"
+      message=$(./scripts/describe-update.sh)
+      git commit --all --message "$message"
+
+      # Leaves a pull request alone, open or closed, if it has the same updates.
+      if git fetch --depth=1 origin "$BRANCH" && git diff --quiet FETCH_HEAD HEAD -- healthcheck images; then
+        echo "these updates were already proposed"
+        exit 0
+      fi
+
+      printf '%s' "${APP_PASSWORD:?secret is not set}" |
+        tg auth login adam0.dev --password-stdin --insecure
+      tg auth setup-git --repo "$TANGLED_REPO_REPO_DID"
+
+      open=$(tg pr list "$TANGLED_REPO_REPO_DID" --state open --json |
+        jq -r --arg branch "$BRANCH" '[.items[] | select(.sourceBranch == $branch)][0].rkey // empty')
+      git push --force origin "$BRANCH"
+      if [[ -n $open ]]; then
+        tg pr update "$open" --repo "$TANGLED_REPO_REPO_DID" &&
+          tg pr edit "$open" --repo "$TANGLED_REPO_REPO_DID" \
+            --body "$(git log -1 --format=%b)"
+      else
+        tg pr create --repo "$TANGLED_REPO_REPO_DID" --head "$BRANCH" \
+          --base "$TANGLED_REPO_DEFAULT_BRANCH" --fill
+      fi || {
+        # Without the branch, the next run tries again.
+        git push origin --delete "$BRANCH"
+        exit 1
+      }

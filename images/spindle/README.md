@@ -73,5 +73,7 @@ from the same version as the container.
 
 ## Updating
 
-Change `VERSION` in the [Containerfile](Containerfile) and set `REVISION` to the
-commit of that version's tag.
+[`update.sh`](update.sh) sets the spindle and git versions in the
+[Containerfile](Containerfile) to the latest releases. A
+[daily workflow](../../README.md#updates) opens a pull request with them. If
+you use the `microvm` engine, update its image to the same version too.

@@ -29,13 +29,14 @@ built for `x86_64`. They have no shell or package manager.
 You need Podman and `readelf`, which is in the Nix development shell.
 
 ```console
-./build.sh spindle
-./build.sh spindle --push
+./scripts/build.sh spindle
+./scripts/build.sh spindle --push
 ```
 
 The script refuses images that contain a dynamic binary or a shell, or that run
 as root. To push, first log in with `podman login atcr.io`. `REGISTRY` changes
-where it pushes, and the default is `atcr.io/adam0.dev`.
+where it pushes, and the default is `atcr.io/adam0.dev`. To build with Docker, set
+`CONTAINER_ENGINE=docker`.
 
 To add an image, copy [`template/Containerfile`](template/Containerfile) to
 `images/<name>/Containerfile` and change the build stage. The first
@@ -51,6 +52,24 @@ Compose has to call it:
 healthcheck:
   test: ["CMD", "healthcheck"]
 ```
+
+## Updates
+
+Every day between 04:00 and 05:00 UTC, the
+[`update-images`](.tangled/workflows/update-images.yml) workflow runs
+[`scripts/update.sh`](scripts/update.sh) and opens a pull request if anything changed. The
+script pins the base images to their current digests and runs each image's own
+`update.sh`, if it has one, to update the program. The description lists what
+changed. A pull request that is still open gets a new round instead.
+
+Merging it starts [`publish-images`](.tangled/workflows/publish-images.yml),
+which builds every image and pushes them. Any other push to `main` that changes
+a Containerfile or the health check does the same.
+
+The workflows need a spindle with the `microvm` engine, with
+`SPINDLE_MICROVM_PIPELINES_WORKFLOW_TIMEOUT` raised from the default 5 minutes,
+and a repository secret called `APP_PASSWORD` with an app password for
+`adam0.dev`.
 
 ## Development
 

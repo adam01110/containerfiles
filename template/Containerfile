@@ -1,4 +1,4 @@
-# Copy to images/<name>/Containerfile. build.sh reads VERSION for the tag and
+# Copy to images/<name>/Containerfile. scripts/build.sh reads VERSION for the tag and
 # fails the build if a binary is dynamic, a shell is present, or USER is root.
 ARG VERSION=0.0.0
 

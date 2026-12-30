@@ -1,12 +1,10 @@
 ---
 when:
   - event: ["manual"]
-engine: "nixery"
+engine: "microvm"
+image: "nixos"
 dependencies:
-  nixpkgs/nixpkgs-unstable:
-    - git
-    - nix
-    - tack
+  - unstable#tack
 steps:
   - name: "Update tack pins"
     command: |

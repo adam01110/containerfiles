@@ -4,10 +4,8 @@ when:
     branch: ["main"]
   - event: ["pull_request"]
     branch: ["main"]
-engine: "nixery"
-dependencies:
-  nixpkgs/nixpkgs-unstable:
-    - nix
+engine: "microvm"
+image: "nixos"
 steps:
   - name: "Run checks"
     command: |
