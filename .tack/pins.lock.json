@@ -25,18 +25,18 @@
   },
   "nixpkgs": {
     "type": "tarball",
-    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1140914.5845f98838c9/nixexprs.tar.zst?lastModified=1797024251&rev=5845f98838c97f955775009bea141c8e442b692c",
-    "rev": "5845f98838c97f955775009bea141c8e442b692c",
-    "narHash": "sha256-xAEEzGwcA8fmOi+Ru9FYV3NxOk5dY4TaR9F99weRPB4=",
-    "lastModified": 1797024251
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1154723.6c59ec34264d/nixexprs.tar.zst?lastModified=1798555731&rev=6c59ec34264d197018d9025e28ee7dbfca99c74b",
+    "rev": "6c59ec34264d197018d9025e28ee7dbfca99c74b",
+    "narHash": "sha256-TCCrZ8vZRnbCveyCF71evAC2beA7xWrMerIglfLyb3I=",
+    "lastModified": 1798555731
   },
   "treefmt-nix": {
     "type": "github",
     "owner": "numtide",
     "repo": "treefmt-nix",
-    "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
-    "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
-    "lastModified": 1796678579,
+    "rev": "92832c14a6cf82a569141f2b3399acf114c16d33",
+    "narHash": "sha256-/fq1kkwCDiBaVTppsQ7Ql3ksjweIrF8PG2Phs+OlS7c=",
+    "lastModified": 1798583734,
     "public": true
   }
 }
