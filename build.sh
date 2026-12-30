@@ -24,6 +24,7 @@ image=localhost/containerfiles/$name
 version=$(sed -n '/^ARG VERSION=/{s///p;q}' "images/$name/Containerfile")
 : "${version:?images/$name/Containerfile has no ARG VERSION}"
 
+podman build --tag localhost/containerfiles/healthcheck:1 healthcheck
 podman build --tag "$image:$version" "images/$name"
 
 # Every image has to be static, shell-free and non-root.

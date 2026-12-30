@@ -10,10 +10,16 @@ RUN git clone --depth 1 --branch "v$VERSION" https://example.com/app /src
 WORKDIR /src
 RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/app .
 
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
 LABEL org.opencontainers.image.title=app \
     org.opencontainers.image.source=https://example.com/app \
     org.opencontainers.image.version=$VERSION
 COPY --from=build /out/ /
+# For programs with an HTTP server. Otherwise remove these and the stage.
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:8080/
+USER 65532:65532
 ENTRYPOINT ["/usr/bin/app"]

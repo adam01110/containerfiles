@@ -35,9 +35,8 @@ ARG GIT_SHA256=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
 RUN apk add --no-cache build-base curl-dev curl-static linux-headers pkgconf xz \
     brotli-static libidn2-static libpsl-static libunistring-static nghttp2-static \
     openssl-dev openssl-libs-static zlib-dev zlib-static zstd-static
-RUN wget -O /tmp/git.tar.xz "https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz" \
-    && echo "$GIT_SHA256  /tmp/git.tar.xz" | sha256sum -c \
-    && mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
+ADD --checksum=sha256:$GIT_SHA256 https://www.kernel.org/pub/software/scm/git/git-$GIT_VERSION.tar.xz /tmp/git.tar.xz
+RUN mkdir /git && tar -xJf /tmp/git.tar.xz -C /git --strip-components=1
 WORKDIR /git
 # libidn2.a also defines error(), so libgit.a has to come first in the link.
 RUN make -j"$(nproc)" prefix=/usr CFLAGS='-O2' LDFLAGS=-static \
@@ -50,6 +49,8 @@ RUN strip git git-remote-http \
     && ln -s git-remote-http /out/usr/libexec/git-core/git-remote-https \
     && ln -s ../../bin/git /out/usr/libexec/git-core/git
 
+FROM localhost/containerfiles/healthcheck:1 AS healthcheck
+
 FROM gcr.io/distroless/static-debian13:nonroot
 ARG VERSION
 ARG REVISION
@@ -59,6 +60,14 @@ LABEL org.opencontainers.image.title=spindle \
     org.opencontainers.image.revision=$REVISION
 COPY --from=git /out/ /
 COPY --from=spindle /out/ /
+COPY --from=healthcheck /healthcheck /usr/bin/
+ENV HEALTHCHECK_URL=http://127.0.0.1:6555/_health
+# The upstream default, nixery.tangled.sh, serves an older nixpkgs.
+ENV SPINDLE_NIXERY_PIPELINES_NIXERY=nixery.dev
+ENV SPINDLE_SERVER_KEY_PATH=/app/spindle-key.pem
+ENV SPINDLE_MICROVM_PIPELINES_IMAGE_DIR=/images
+ENV SPINDLE_MICROVM_PIPELINES_OVERLAY_DIR=/app/overlays
 WORKDIR /app
 EXPOSE 6555
+USER 65532:65532
 ENTRYPOINT ["/usr/bin/spindle"]
