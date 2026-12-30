@@ -67,6 +67,10 @@ Merging it starts [`publish-images`](.tangled/workflows/publish-images.yml),
 which builds every image and pushes them. Any other push to `main` that changes
 a Containerfile or the health check does the same.
 
+Every Friday at 08:00 Amsterdam time,
+[`update-pins`](.tangled/workflows/update-pins.yml) opens a pull request with new
+tack pins.
+
 The workflows need a spindle with the `microvm` engine, with
 `SPINDLE_MICROVM_PIPELINES_WORKFLOW_TIMEOUT` raised from the default 5 minutes,
 and a repository secret called `APP_PASSWORD` with an app password for
