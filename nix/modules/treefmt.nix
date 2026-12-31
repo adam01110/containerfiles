@@ -65,28 +65,28 @@
   in {
     treefmt = {
       projectRootFile = "flake.nix";
-      settings.global.excludes = [".tack/*"];
 
       programs = {
-        # Nix.
         # keep-sorted start block=yes
         alejandra.enable = true;
+        # Settings are in images/.clang-format.
+        clang-format.enable = true;
+        # Settings are in images/.clang-tidy.
+        clang-tidy.enable = true;
         deadnix.enable = true;
-        nixf-diagnose = {
-          enable = true;
-          variableLookup = true;
-        };
-        statix.enable = true;
-        # keep-sorted end
-
-        # Containerfiles.
         dockerfmt = {
           enable = true;
           includes = containerfiles;
         };
-
-        # Shell. The optional ShellCheck checks are in scripts/.shellcheckrc.
-        # keep-sorted start block=yes
+        keep-sorted.enable = true;
+        nixf-diagnose = {
+          enable = true;
+          variableLookup = true;
+        };
+        rumdl-check.enable = true;
+        rumdl-format.enable = true;
+        rustfmt.enable = true;
+        # The optional checks are in scripts/.shellcheckrc.
         shellcheck = {
           enable = true;
           severity = "style";
@@ -96,75 +96,68 @@
           indent_size = 2;
           simplify = true;
         };
-        # keep-sorted end
-
-        # C. Their settings are in images/.clang-format and images/.clang-tidy.
-        # keep-sorted start
-        clang-format.enable = true;
-        clang-tidy.enable = true;
-        # keep-sorted end
-
-        # Everything else.
-        # keep-sorted start
-        keep-sorted.enable = true;
-        rumdl-check.enable = true;
-        rumdl-format.enable = true;
-        rustfmt.enable = true;
+        statix.enable = true;
         tombi.enable = true;
-        # keep-sorted end
-
-        # YAML. Their settings are in .yamlfmt and .yamllint.yaml.
-        # keep-sorted start
+        # Settings are in .yamlfmt.
         yamlfmt.enable = true;
+        # Settings are in .yamllint.yaml.
         yamllint.enable = true;
         # keep-sorted end
       };
 
-      # Tools without a treefmt-nix module, and options that the modules don't have.
-      settings.formatter = {
-        # keep-sorted start block=yes newline_separated=yes
-        clang-tidy.options = ["--extra-arg=-I${symbolsHeader}"];
+      settings = {
+        # Tools without a treefmt-nix module, and options that the modules don't have.
+        formatter = {
+          # keep-sorted start block=yes newline_separated=yes
+          clang-tidy.options = ["--extra-arg=-I${symbolsHeader}"];
 
-        clippy = {
-          command = getExe clippyCheck;
-          includes = ["*.rs"];
+          clippy = {
+            command = getExe clippyCheck;
+            includes = ["*.rs"];
+          };
+
+          droast = {
+            command = getExe pkgs.droast;
+            includes = containerfiles;
+          };
+
+          hadolint = {
+            command = getExe pkgs.hadolint;
+            includes = containerfiles;
+          };
+
+          raco-fmt = {
+            command = getExe racketTools;
+            options = ["fmt" "-i"];
+            includes = ["*.rkt"];
+          };
+
+          raco-review = {
+            command = getExe racketTools;
+            options = ["review"];
+            includes = ["*.rkt"];
+          };
+
+          statix-check = {
+            command = getExe statixCheck;
+            includes = ["*.nix"];
+          };
+
+          tombi-lint = {
+            command = getExe pkgs.tombi;
+            options = ["lint" "--offline" "--error-on-warnings"];
+            includes = ["*.toml"];
+          };
+
+          yamllint.options = ["--strict"];
+          # keep-sorted end
         };
 
-        droast = {
-          command = getExe pkgs.droast;
-          includes = containerfiles;
-        };
-
-        hadolint = {
-          command = getExe pkgs.hadolint;
-          includes = containerfiles;
-        };
-
-        raco-fmt = {
-          command = getExe racketTools;
-          options = ["fmt" "-i"];
-          includes = ["*.rkt"];
-        };
-
-        raco-review = {
-          command = getExe racketTools;
-          options = ["review"];
-          includes = ["*.rkt"];
-        };
-
-        statix-check = {
-          command = getExe statixCheck;
-          includes = ["*.nix"];
-        };
-
-        tombi-lint = {
-          command = getExe pkgs.tombi;
-          options = ["lint" "--offline" "--error-on-warnings"];
-          includes = ["*.toml"];
-        };
-
-        yamllint.options = ["--strict"];
-        # keep-sorted end
+        global.excludes = [
+          # keep-sorted start
+          ".tack/*"
+          # keep-sorted end
+        ];
       };
     };
   };
