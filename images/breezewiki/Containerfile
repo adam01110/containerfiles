@@ -5,7 +5,7 @@ ARG REVISION=8900b33babbc967a95f170a7edd9e0e5d9ca6bdc
 # Alpine's Racket is dynamic, and raco exe copies the binary it runs on.
 # Hadolint wants the labels here because the next stage starts from this one.
 # hadolint ignore=DL3049
-FROM docker.io/library/alpine:3.24 AS racket
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS racket
 # releases: https://github.com/racket/racket
 ARG RACKET_VERSION=9.4
 ARG RACKET_SHA256=2e6d2297a300c960a63001999dfb6a88300d8fc6f75e4a31e469c35a706a3cf3
@@ -55,7 +55,7 @@ RUN mkdir -p /out/usr/bin \
 
 FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
-FROM gcr.io/distroless/static-debian13:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG VERSION
 ARG REVISION
 # ATCR shows this README. Without it, it can show the base image's instead.

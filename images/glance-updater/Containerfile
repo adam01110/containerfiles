@@ -3,7 +3,7 @@
 ARG VERSION=2.8.3
 ARG REVISION=f78eeeca7d2d5f4af2e792d1df5c6e2b0c922dad
 
-FROM docker.io/library/golang:1.27-alpine AS webhook
+FROM docker.io/library/golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS webhook
 ARG VERSION
 ARG REVISION
 RUN apk add --no-cache git
@@ -12,14 +12,14 @@ RUN git clone --depth 1 --branch "$VERSION" https://github.com/adnanh/webhook /s
 WORKDIR /src
 RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/webhook .
 
-FROM docker.io/library/rust:1.99-alpine AS updater
+FROM docker.io/library/rust:1.99-alpine@sha256:44819b27be4c97b0e4d7203bd2e02c4820f97700211b6a37fb4c246a2de59383 AS updater
 WORKDIR /src
 COPY main.rs .
 RUN mkdir -p /out/usr/bin \
     && rustc --edition 2024 -C opt-level=3 -C lto=fat -C codegen-units=1 -C panic=abort \
         -C strip=symbols -o /out/usr/bin/update-glance main.rs
 
-FROM docker.io/library/alpine:3.24 AS git
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS git
 # releases: https://git.kernel.org/pub/scm/git/git.git
 ARG GIT_VERSION=2.98.0
 ARG GIT_SHA256=e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
@@ -45,7 +45,7 @@ RUN strip git git-remote-http \
 
 FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
-FROM gcr.io/distroless/static-debian13:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG VERSION
 ARG REVISION
 # ATCR shows this README. Without it, it can show the base image's instead.
