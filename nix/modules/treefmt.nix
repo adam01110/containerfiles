@@ -67,25 +67,42 @@
       projectRootFile = "flake.nix";
 
       programs = {
+        # Nix.
         # keep-sorted start block=yes
         alejandra.enable = true;
-        # Settings are in images/.clang-format.
-        clang-format.enable = true;
-        # Settings are in images/.clang-tidy.
-        clang-tidy.enable = true;
         deadnix.enable = true;
-        dockerfmt = {
-          enable = true;
-          includes = containerfiles;
-        };
-        keep-sorted.enable = true;
         nixf-diagnose = {
           enable = true;
           variableLookup = true;
         };
+        statix.enable = true;
+        # keep-sorted end
+
+        # C.
+        # keep-sorted start block=yes
+        # Settings are in images/.clang-format.
+        clang-format.enable = true;
+        # Settings are in images/.clang-tidy.
+        clang-tidy.enable = true;
+        # keep-sorted end
+
+        # Containerfiles.
+        dockerfmt = {
+          enable = true;
+          includes = containerfiles;
+        };
+
+        # Markdown.
+        # keep-sorted start
         rumdl-check.enable = true;
         rumdl-format.enable = true;
+        # keep-sorted end
+
+        # Rust.
         rustfmt.enable = true;
+
+        # Shell.
+        # keep-sorted start block=yes
         # The optional checks are in scripts/.shellcheckrc.
         shellcheck = {
           enable = true;
@@ -96,13 +113,21 @@
           indent_size = 2;
           simplify = true;
         };
-        statix.enable = true;
+        # keep-sorted end
+
+        # TOML.
         tombi.enable = true;
+
+        # YAML.
+        # keep-sorted start block=yes
         # Settings are in .yamlfmt.
         yamlfmt.enable = true;
         # Settings are in .yamllint.yaml.
         yamllint.enable = true;
         # keep-sorted end
+
+        # Any language.
+        keep-sorted.enable = true;
       };
 
       settings = {
