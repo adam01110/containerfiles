@@ -115,4 +115,5 @@ same checks in CI. Neither builds the images.
 The checks include two for the structure of the Rust programs.
 [`deslop-please`](https://github.com/deterministic-machines/deslop-please) looks for
 leaky or shallow modules, and [`cargo-crap`](https://github.com/minikin/cargo-crap)
-runs the unit tests and fails on complex functions that they don't cover.
+runs the unit tests and fails on complex functions that they don't cover. In the
+dev shell, `cargo crap` without options does the same.

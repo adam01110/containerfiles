@@ -25,17 +25,19 @@ writeShellApplication {
     trap 'rm -rf "$out"' EXIT
 
     export CARGO_HOME=$out/cargo
+    # Only the files that changed are in the arguments, and modules are next to main.rs.
+    mapfile -t dirs < <(dirname "$@" | sort --unique)
+
     mkdir "$out/src"
-    cp --parents "$@" "$out/src"
+    cp --parents --recursive "''${dirs[@]}" "$out/src"
     cd "$out/src"
     printf '[workspace]\nresolver = "3"\nmembers = [\n' >Cargo.toml
 
-    for file; do
-      dir=$(dirname "$file")
+    for dir in "''${dirs[@]}"; do
       printf '"%s",\n' "$dir" >>Cargo.toml
-      printf '[package]\nname = "%s"\nedition = "%s"\n[[bin]]\nname = "%s"\npath = "%s"\n' \
+      printf '[package]\nname = "%s"\nedition = "%s"\n[[bin]]\nname = "%s"\npath = "main.rs"\n' \
         "''${dir//\//-}" ${edition} \
-        "''${dir//\//-}" "$(basename "$file")" >"$dir/Cargo.toml"
+        "''${dir//\//-}" >"$dir/Cargo.toml"
     done
 
     echo ']' >>Cargo.toml

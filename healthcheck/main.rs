@@ -14,8 +14,7 @@ use std::{
 
 const TIMEOUT: Duration = Duration::from_secs(5);
 
-fn check() -> Result<(), Box<dyn Error>> {
-    let url = env::var("HEALTHCHECK_URL").map_err(|e| format!("HEALTHCHECK_URL: {e}"))?;
+fn check(url: &str) -> Result<(), Box<dyn Error>> {
     let rest = url
         .strip_prefix("http://")
         .ok_or("HEALTHCHECK_URL has to start with http://")?;
@@ -49,12 +48,68 @@ fn check() -> Result<(), Box<dyn Error>> {
 fn main() {
     // Socket timeouts apply to each call, so a thread is what limits the whole check.
     let (sender, receiver) = mpsc::channel();
-    thread::spawn(move || sender.send(check().map_err(|e| e.to_string())));
+    thread::spawn(move || {
+        let result = env::var("HEALTHCHECK_URL")
+            .map_err(|e| format!("HEALTHCHECK_URL: {e}"))
+            .and_then(|url| check(&url).map_err(|e| e.to_string()));
+        sender.send(result)
+    });
     let result = receiver
         .recv_timeout(TIMEOUT)
         .unwrap_or_else(|_| Err("timed out".into()));
     if let Err(error) = result {
         eprintln!("{error}");
         exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    /// Checks a server that gives this response, and returns the result and the request line.
+    fn check_response(response: &'static str) -> (Result<(), String>, String) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+            let request = lines.next().unwrap().unwrap();
+            // Read the headers too, because closing with unread data resets the connection.
+            lines.find(|line| line.as_ref().unwrap().is_empty());
+            stream.write_all(response.as_bytes()).unwrap();
+            request
+        });
+
+        let result = check(&format!("http://{address}/health?a=b")).map_err(|e| e.to_string());
+        (result, server.join().unwrap())
+    }
+
+    #[test]
+    fn accepts_success() {
+        let (result, request) = check_response("HTTP/1.1 204 No Content\r\n\r\n");
+        assert_eq!(result, Ok(()));
+        assert_eq!(request, "GET /health?a=b HTTP/1.1");
+    }
+
+    #[test]
+    fn rejects_other_responses() {
+        for (response, expected) in [
+            ("HTTP/1.1 302 Found\r\n\r\n", "HTTP/1.1 302 Found"),
+            ("HTTP/1.0 503 Busy\r\n\r\n", "HTTP/1.0 503 Busy"),
+            ("SSH-2.0-x\r\n", "the response is not HTTP"),
+            ("", "the response is not HTTP"),
+        ] {
+            let (result, _) = check_response(response);
+            assert_eq!(result, Err(expected.to_owned()));
+        }
+    }
+
+    #[test]
+    fn rejects_other_schemes() {
+        let error = check("https://localhost/").unwrap_err().to_string();
+        assert_eq!(error, "HEALTHCHECK_URL has to start with http://");
     }
 }

@@ -22,10 +22,13 @@ writeShellApplication {
 
     status=0
 
-    for file; do
+    # Only the files that changed are in the arguments, and modules are next to main.rs.
+    mapfile -t dirs < <(dirname "$@" | sort --unique)
+
+    for dir in "''${dirs[@]}"; do
       clippy-driver --color always --edition ${edition} \
         --crate-name main --crate-type bin --emit metadata --out-dir "$out" \
-        @.config/clippy-lints.txt "$file" || status=1
+        @.config/clippy-lints.txt "$dir/main.rs" || status=1
     done
 
     exit "$status"

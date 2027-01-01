@@ -1,6 +1,7 @@
 {inputs, ...}: {
   perSystem = {
     # keep-sorted start
+    config,
     pkgs,
     system,
     # keep-sorted end
@@ -14,6 +15,11 @@
       rustPlatform
       # keep-sorted end
       ;
+
+    cargoCrap = callPackage ../cargo-crap-shell.nix {
+      inherit (config.treefmt.programs.rustfmt) edition;
+      inherit inputs;
+    };
   in {
     # Rootless podman needs the host's newuidmap, so it is not provided here.
     devShells.default = mkShell {
@@ -22,9 +28,9 @@
 
       packages = with pkgs; [
         # keep-sorted start
-        (callPackage ../cargo-crap.nix {inherit inputs;})
         binutils
         cargo
+        cargoCrap
         clippy
         hadolint
         inputs.deslop-please.packages.${system}.default

@@ -26,15 +26,18 @@ writeShellApplication {
     out=$(mktemp -d)
     trap 'rm -rf "$out"' EXIT
 
+    # Only the files that changed are in the arguments, and modules are next to main.rs.
+    mapfile -t dirs < <(dirname "$@" | sort --unique)
+
     mkdir "$out/src"
-    cp --parents "$@" "$out/src"
+    cp --parents --recursive "''${dirs[@]}" "$out/src"
     cd "$out/src"
     objects=()
 
-    for file; do
+    for dir in "''${dirs[@]}"; do
       test=$out/test-''${#objects[@]}
       rustc --edition ${edition} --test \
-        -C instrument-coverage -o "$test" "$file"
+        -C instrument-coverage -o "$test" "$dir/main.rs"
       LLVM_PROFILE_FILE=$test.profraw "$test" --quiet >"$out/log" || {
         cat "$out/log"
         exit 1
