@@ -1,4 +1,5 @@
-# Tangled spindle, the CI runner. It shells out to git, so a static git ships too.
+# Tangled spindle, the CI runner. It shells out to git, so a static git ships too, and so
+# does a program that sends its Nix uploads to Celler.
 ARG VERSION=1.20.2
 ARG REVISION=cb737fdd78d9c4efd7d284495df643d204840fe9
 
@@ -33,6 +34,9 @@ RUN CGO_ENABLED=1 CGO_CFLAGS='-O3 -flto=auto -flto-partition=none' \
     -tags netgo,osusergo,sqlite_omit_load_extension \
     -ldflags "-s -w -linkmode external -extldflags -static -X tangled.org/core/spindle/xrpc.wireVersion=v$VERSION" \
     -o /out/usr/bin/spindle ./cmd/spindle
+# It's in spindle's module for the zstd library.
+COPY main.go cmd/celler-upload/
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/celler-upload ./cmd/celler-upload
 
 FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS git
 # releases: https://git.kernel.org/pub/scm/git/git.git

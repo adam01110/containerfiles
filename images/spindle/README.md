@@ -89,6 +89,43 @@ but no extra capabilities are needed. Create `./data/overlays` yourself, and
 link `./images/nixos` to the `spindle-nixos-image` package of the Tangled flake,
 from the same version as the container.
 
+## Uploading to Celler
+
+Spindle can't upload to [Celler](../celler/README.md), because Celler doesn't
+support uploads over plain HTTP and its API is no longer the one of Attic. The
+image also has `celler-upload`, which accepts the uploads and sends them on. Run
+it next to spindle:
+
+```yaml
+services:
+  celler-upload:
+    image: atcr.io/adam0.dev/spindle:latest
+    entrypoint: ["/usr/bin/celler-upload"]
+    environment:
+      CELLER_URL: https://celler.example.com
+      HEALTHCHECK_URL: http://127.0.0.1:8080/
+    healthcheck:
+      test: ["CMD", "healthcheck"]
+  spindle:
+    environment:
+      SPINDLE_NIX_CACHE_UPLOAD_URL: http://spindle:${CELLER_TOKEN}@celler-upload:8080/main
+```
+
+The path at the end is the name of the cache. The token needs the pull and push
+permissions for it, and `celler-upload` passes it on without storing it. Each
+file is in `/tmp` until Celler has it, so leave out `read_only` or mount
+something there. It only supports uploads compressed with zstd, which is what
+spindle sends, or without compression.
+
+Every repository on the spindle uploads to the same cache. Add it to
+`SPINDLE_NIX_CACHE_READ_URLS` and its key to
+`SPINDLE_NIX_CACHE_TRUSTED_PUBLIC_KEYS` as well, so that jobs can use it.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CELLER_URL` | required | Address of Celler |
+| `TMPDIR` | `/tmp` | Directory for the files |
+
 ## Other settings
 
 These are the rest of the variables in the
