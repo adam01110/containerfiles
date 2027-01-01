@@ -1,0 +1,28 @@
+# Tangled cilogs, an SSH server that follows CI runs. Its version is the one of Tangled.
+ARG VERSION=1.20.2
+ARG REVISION=cb737fdd78d9c4efd7d284495df643d204840fe9
+
+FROM docker.io/library/golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
+ARG VERSION
+ARG REVISION
+RUN apk add --no-cache git
+RUN git clone --depth 1 --branch "v$VERSION" https://tangled.org/tangled.org/core /src \
+    && test "$(git -C /src rev-parse HEAD)" = "$REVISION"
+WORKDIR /src
+RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/usr/bin/cilogs ./cmd/cilogs
+
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+ARG VERSION
+ARG REVISION
+# ATCR shows this README. Without it, it can show the base image's instead.
+LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/images/cilogs/README.md \
+    org.opencontainers.image.title=cilogs \
+    org.opencontainers.image.source=https://tangled.org/tangled.org/core \
+    org.opencontainers.image.version=$VERSION \
+    org.opencontainers.image.revision=$REVISION
+COPY --from=build /out/ /
+ENV CILOGS_HOST_KEY_PATH=/app/ssh_host_ed25519_key
+WORKDIR /app
+EXPOSE 3333
+USER 65532:65532
+ENTRYPOINT ["/usr/bin/cilogs"]

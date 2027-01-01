@@ -20,6 +20,7 @@ Container images for the things I run, built as static musl binaries on
 | --- | --- |
 | [`anonymous-overflow`](images/anonymous-overflow/README.md) | [AnonymousOverflow](https://github.com/httpjamesm/AnonymousOverflow), a Stack Overflow frontend |
 | [`breezewiki`](images/breezewiki/README.md) | [BreezeWiki](https://gitdab.com/cadence/breezewiki), a Fandom frontend |
+| [`cilogs`](images/cilogs/README.md) | [Tangled](https://tangled.org) CI logs over SSH |
 | [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
 | [`qui-sync`](images/qui-sync/README.md) | [qui-sync](https://github.com/prophetse7en/qui-sync), which shares and backs up [Qui](https://github.com/autobrr/qui) automations |
 | [`soundcloak`](images/soundcloak/README.md) | [soundcloak](https://git.maid.zone/stuff/soundcloak), a SoundCloud frontend |
