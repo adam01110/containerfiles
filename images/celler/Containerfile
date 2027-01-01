@@ -19,6 +19,8 @@ RUN CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_LTO=fat \
 
 FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
+FROM localhost/containerfiles/env-config:1 AS env-config
+
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG VERSION
 ARG REVISION
@@ -30,8 +32,12 @@ LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/image
     org.opencontainers.image.revision=$REVISION
 COPY --from=build /out/ /
 COPY --from=healthcheck /healthcheck /usr/bin/
+COPY --from=env-config /env-config /usr/bin/
+COPY variables.txt /usr/share/env-config/
+# env-config passes this to cellerd if no setting is in a variable.
+ENV CELLER_CONFIG=/config/server.toml
 ENV HEALTHCHECK_URL=http://127.0.0.1:8080/
 WORKDIR /data
 EXPOSE 8080
 USER 65532:65532
-ENTRYPOINT ["/usr/bin/cellerd", "--config", "/config/server.toml"]
+ENTRYPOINT ["/usr/bin/env-config", "CELLER", "/usr/share/env-config/variables.txt", "/usr/bin/cellerd"]

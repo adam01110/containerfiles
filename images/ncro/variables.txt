@@ -1,0 +1,71 @@
+# Variables of ncro 2.5.0. env-config/main.rs explains the format.
+
+NCRO_LISTEN native
+NCRO_DB_PATH native
+NCRO_LOG_LEVEL native
+
+NCRO_LOG_FORMAT logging.format string
+NCRO_LOG_TIMESTAMPS logging.timestamps literal
+
+NCRO_UPSTREAM_*_URL upstreams.*.url string
+NCRO_UPSTREAM_*_PRIORITY upstreams.*.priority literal
+NCRO_UPSTREAM_*_PUBLIC_KEY upstreams.*.public_key string
+NCRO_UPSTREAM_*_PUBLIC_KEYS upstreams.*.public_keys list
+NCRO_UPSTREAM_*_USERNAME upstreams.*.username string
+NCRO_UPSTREAM_*_PASSWORD upstreams.*.password string
+NCRO_UPSTREAM_*_PASSWORD_FILE upstreams.*.password_file string
+NCRO_UPSTREAM_*_NAR_URL_MODE upstreams.*.nar_url_mode string
+NCRO_UPSTREAM_*_NARINFO_TIMEOUT upstreams.*.narinfo_timeout string
+NCRO_UPSTREAM_*_NAR_TIMEOUT upstreams.*.nar_timeout string
+NCRO_UPSTREAM_*_ON_UNAVAILABLE upstreams.*.on_unavailable string
+NCRO_UPSTREAM_*_ALLOW_HEDGING upstreams.*.allow_hedging literal
+NCRO_UPSTREAM_*_REALISATIONS upstreams.*.realisations literal
+NCRO_UPSTREAM_*_FILTER_*_ACTION upstreams.*.filters.*.action string
+NCRO_UPSTREAM_*_FILTER_*_FIELD upstreams.*.filters.*.field string
+NCRO_UPSTREAM_*_FILTER_*_PATTERN upstreams.*.filters.*.pattern string
+
+NCRO_FALLBACK_CACHE_ENABLED fallback_cache.enabled literal
+NCRO_FALLBACK_CACHE_URL fallback_cache.url string
+NCRO_FALLBACK_CACHE_PUBLIC_KEY fallback_cache.public_key string
+NCRO_FALLBACK_CACHE_PUBLIC_KEYS fallback_cache.public_keys list
+NCRO_FALLBACK_CACHE_USERNAME fallback_cache.username string
+NCRO_FALLBACK_CACHE_PASSWORD fallback_cache.password string
+NCRO_FALLBACK_CACHE_PASSWORD_FILE fallback_cache.password_file string
+NCRO_FALLBACK_CACHE_NAR_URL_MODE fallback_cache.nar_url_mode string
+NCRO_FALLBACK_CACHE_NARINFO_TIMEOUT fallback_cache.narinfo_timeout string
+NCRO_FALLBACK_CACHE_NAR_TIMEOUT fallback_cache.nar_timeout string
+NCRO_FALLBACK_CACHE_REALISATIONS fallback_cache.realisations literal
+
+NCRO_SERVER_CACHE_PRIORITY server.cache_priority literal
+NCRO_SERVER_WANT_MASS_QUERY server.want_mass_query literal
+NCRO_SERVER_READ_TIMEOUT server.read_timeout string
+NCRO_SERVER_WRITE_TIMEOUT server.write_timeout string
+
+NCRO_CACHE_MAX_ENTRIES cache.max_entries literal
+NCRO_CACHE_TTL cache.ttl string
+NCRO_CACHE_NEGATIVE_TTL cache.negative_ttl string
+NCRO_CACHE_LATENCY_ALPHA cache.latency_alpha literal
+NCRO_CACHE_SLOW_STATEMENT_THRESHOLD cache.slow_statement_threshold string
+
+NCRO_CACHE_MASS_QUERY_MAX_CONCURRENT_RACES cache.mass_query.max_concurrent_races literal
+NCRO_CACHE_MASS_QUERY_PER_UPSTREAM_MAX_INFLIGHT cache.mass_query.per_upstream_max_inflight literal
+NCRO_CACHE_MASS_QUERY_IN_MEMORY_NEGATIVE_TTL cache.mass_query.in_memory_negative_ttl string
+NCRO_CACHE_MASS_QUERY_UPSTREAM_COOLDOWN cache.mass_query.upstream_cooldown string
+
+NCRO_CACHE_NAR_HEDGING_ENABLED cache.nar_hedging.enabled literal
+NCRO_CACHE_NAR_HEDGING_DELAY cache.nar_hedging.delay string
+NCRO_CACHE_NAR_HEDGING_MAX_INFLIGHT cache.nar_hedging.max_inflight literal
+
+NCRO_DISCOVERY_ENABLED discovery.enabled literal
+NCRO_DISCOVERY_SERVICE_NAME discovery.service_name string
+NCRO_DISCOVERY_DOMAIN discovery.domain string
+NCRO_DISCOVERY_DISCOVERY_TIME discovery.discovery_time string
+NCRO_DISCOVERY_PRIORITY discovery.priority literal
+NCRO_DISCOVERY_ADDRESS_FAMILY discovery.address_family string
+
+NCRO_MESH_ENABLED mesh.enabled literal
+NCRO_MESH_BIND_ADDR mesh.bind_addr string
+NCRO_MESH_PRIVATE_KEY mesh.private_key string
+NCRO_MESH_GOSSIP_INTERVAL mesh.gossip_interval string
+NCRO_MESH_PEER_*_ADDR mesh.peers.*.addr string
+NCRO_MESH_PEER_*_PUBLIC_KEY mesh.peers.*.public_key string

@@ -68,6 +68,11 @@ healthcheck:
   test: ["CMD", "healthcheck"]
 ```
 
+For a program that only reads a TOML config file, images can share the static
+[`env-config`](env-config/main.rs) launcher. It turns environment variables into
+that file, using a `variables.txt` that lists the key and type of each one.
+`celler` and `ncro` show how to use it.
+
 ## Updates
 
 Every day between 04:00 and 05:00 Amsterdam time, the

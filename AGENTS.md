@@ -31,6 +31,9 @@ If you change a template, update the existing images to match.
   uses and the ones in the [Updates](README.md#updates) section of the README.
 - If the program has an HTTP server, use the shared `healthcheck` and set
   `HEALTHCHECK_URL`.
+- If the program needs a TOML config file, use the shared `env-config` with a
+  `variables.txt`, so Compose can set everything. Compare the table with the config
+  in the source when the version changes.
 
 ## Image READMEs
 

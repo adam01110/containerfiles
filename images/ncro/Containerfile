@@ -20,6 +20,8 @@ RUN install -d -o 65532 -g 65532 /out/var/lib/ncro
 
 FROM localhost/containerfiles/healthcheck:1 AS healthcheck
 
+FROM localhost/containerfiles/env-config:1 AS env-config
+
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 ARG VERSION
 ARG REVISION
@@ -31,6 +33,8 @@ LABEL io.atcr.readme=https://tangled.org/adam0.dev/containerfiles/raw/main/image
     org.opencontainers.image.revision=$REVISION
 COPY --from=build /out/ /
 COPY --from=healthcheck /healthcheck /usr/bin/
+COPY --from=env-config /env-config /usr/bin/
+COPY variables.txt /usr/share/env-config/
 # By default, ncro only listens on localhost.
 ENV NCRO_LISTEN=:8080
 ENV HEALTHCHECK_URL=http://127.0.0.1:8080/health
@@ -38,4 +42,4 @@ EXPOSE 8080
 # It doesn't handle SIGTERM.
 STOPSIGNAL SIGINT
 USER 65532:65532
-ENTRYPOINT ["/usr/bin/ncro"]
+ENTRYPOINT ["/usr/bin/env-config", "NCRO", "/usr/share/env-config/variables.txt", "/usr/bin/ncro"]

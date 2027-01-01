@@ -1,0 +1,44 @@
+# Variables of cellerd. env-config/main.rs explains the format.
+
+CELLER_LISTEN listen string
+CELLER_ALLOWED_HOSTS allowed-hosts list
+CELLER_API_ENDPOINT api-endpoint string
+CELLER_SUBSTITUTER_ENDPOINT substituter-endpoint string
+CELLER_SOFT_DELETE_CACHES soft-delete-caches literal
+CELLER_REQUIRE_PROOF_OF_POSSESSION require-proof-of-possession literal
+CELLER_MAX_NAR_INFO_SIZE max-nar-info-size literal
+
+CELLER_DATABASE_URL database.url string
+CELLER_DATABASE_HEARTBEAT database.heartbeat literal
+
+CELLER_STORAGE_TYPE storage.type string
+CELLER_STORAGE_PATH storage.path string
+CELLER_STORAGE_REGION storage.region string
+CELLER_STORAGE_BUCKET storage.bucket string
+CELLER_STORAGE_ENDPOINT storage.endpoint string
+CELLER_STORAGE_ACCESS_KEY_ID storage.credentials.access_key_id string
+CELLER_STORAGE_SECRET_ACCESS_KEY storage.credentials.secret_access_key string
+
+CELLER_JWT_RS256_PUBLIC_KEY jwt.rs256-public-key-file content
+CELLER_JWT_RS256_PUBLIC_KEY_FILE jwt.rs256-public-key-file string
+CELLER_JWT_HS256_SECRET_KEY jwt.hs256-secret-key-file content
+CELLER_JWT_HS256_SECRET_KEY_FILE jwt.hs256-secret-key-file string
+CELLER_JWT_TOKEN_BOUND_ISSUER jwt.token-bound-issuer string
+CELLER_JWT_TOKEN_BOUND_AUDIENCES jwt.token-bound-audiences list
+
+CELLER_CHUNKING_NAR_SIZE_THRESHOLD chunking.nar-size-threshold literal
+CELLER_CHUNKING_MIN_SIZE chunking.min-size literal
+CELLER_CHUNKING_AVG_SIZE chunking.avg-size literal
+CELLER_CHUNKING_MAX_SIZE chunking.max-size literal
+
+CELLER_COMPRESSION_TYPE compression.type string
+CELLER_COMPRESSION_LEVEL compression.level literal
+
+CELLER_GARBAGE_COLLECTION_INTERVAL garbage-collection.interval string
+CELLER_GARBAGE_COLLECTION_DEFAULT_RETENTION_PERIOD garbage-collection.default-retention-period string
+
+# Celler explains what replaces these old ones.
+CELLER_SERVER_CONFIG_BASE64 native
+CELLER_SERVER_TOKEN_HS256_SECRET_BASE64 native
+CELLER_SERVER_TOKEN_RS256_SECRET_BASE64 native
+CELLER_SERVER_TOKEN_RS256_PUBKEY_BASE64 native

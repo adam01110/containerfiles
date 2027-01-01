@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 trap 'echo "describe-update.sh: line $LINENO failed" >&2' ERR
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-git diff --unified=0 -- healthcheck images | awk '
+git diff --unified=0 -- healthcheck env-config images | awk '
   /^--- / { next }
   /^\+\+\+ / { n = split($2, path, "/"); image = path[n - 1]; next }
 

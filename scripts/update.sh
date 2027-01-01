@@ -8,7 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-files=(healthcheck/Containerfile images/*/Containerfile)
+files=(healthcheck/Containerfile env-config/Containerfile images/*/Containerfile)
 
 # Only registry images have a dot in the host, which skips localhost and stages.
 bases=$(sed -nE 's/^FROM ([a-z0-9-]+\.[^ @]+).*/\1/p' "${files[@]}" | sort -u)

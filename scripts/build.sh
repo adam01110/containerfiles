@@ -48,8 +48,10 @@ build() {
 }
 
 # Docker does not look for a Containerfile by itself.
-build healthcheck --file healthcheck/Containerfile \
-  --tag localhost/containerfiles/healthcheck:1 healthcheck
+for shared in healthcheck env-config; do
+  build "$shared" --file "$shared/Containerfile" \
+    --tag "localhost/containerfiles/$shared:1" "$shared"
+done
 build "$name" --file "images/$name/Containerfile" \
   --tag "$image:$version" "images/$name"
 
