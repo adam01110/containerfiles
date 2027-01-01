@@ -111,3 +111,8 @@ and a repository secret called `APP_PASSWORD` with an app password for
 
 `nix fmt` runs all the formatters and linters, and `nix flake check` runs the
 same checks in CI. Neither builds the images.
+
+The checks include two for the structure of the Rust programs.
+[`deslop-please`](https://github.com/deterministic-machines/deslop-please) looks for
+leaky or shallow modules, and [`cargo-crap`](https://github.com/minikin/cargo-crap)
+runs the unit tests and fails on complex functions that they don't cover.

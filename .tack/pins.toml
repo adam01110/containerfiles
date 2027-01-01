@@ -2,6 +2,18 @@
 nixpkgs = "nixpkgs"
 nixpkgs-lib = "nixpkgs"
 
+[inputs.cargo-crap]
+url = "github:minikin/cargo-crap"
+type = "fetch"
+group = "dev"
+# The v1 tag is for the GitHub Action.
+tag = "v0.{version}"
+
+[inputs.deslop-please]
+url = "github:deterministic-machines/deslop-please"
+group = "dev"
+tag = "v{version}"
+
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
 group = "core"

@@ -1,8 +1,15 @@
-{
-  perSystem = {pkgs, ...}: let
+{inputs, ...}: {
+  perSystem = {
+    # keep-sorted start
+    pkgs,
+    system,
+    # keep-sorted end
+    ...
+  }: let
     inherit
       (pkgs)
       # keep-sorted start
+      callPackage
       mkShell
       rustPlatform
       # keep-sorted end
@@ -15,10 +22,12 @@
 
       packages = with pkgs; [
         # keep-sorted start
+        (callPackage ../cargo-crap.nix {inherit inputs;})
         binutils
         cargo
         clippy
         hadolint
+        inputs.deslop-please.packages.${system}.default
         rustc
         rustfmt
         shellcheck

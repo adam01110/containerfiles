@@ -1,5 +1,7 @@
 {
   "$declared": {
+    "cargo-crap": "github:minikin/cargo-crap",
+    "deslop-please": "github:deterministic-machines/deslop-please",
     "flake-parts": "github:hercules-ci/flake-parts",
     "import-tree": "github:denful/import-tree",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst",
@@ -7,6 +9,32 @@
     "racket-pretty-expressive": "github:sorawee/pretty-expressive",
     "racket-review": "github:Bogdanp/racket-review",
     "treefmt-nix": "github:numtide/treefmt-nix"
+  },
+  "cargo-crap": {
+    "type": "github",
+    "owner": "minikin",
+    "repo": "cargo-crap",
+    "rev": "e55e6649091d7972392d11032a0ed9366610cefa",
+    "narHash": "sha256-KnkbbIPGyBwbn+qerELaCSRJoqyI+T7/FAwgdIIptlw=",
+    "lastModified": 1798132522,
+    "archive": {
+      "hash": "sha256-5bR9nq7LsKgEUbfxyer43tCjw0dfPDfruz1P2WV81+k=",
+      "outHash": "sha256-EClPmKFYBmcn5u9MKuqOL65JsOIFZS9Wmj4Brq6j5xs="
+    },
+    "public": true,
+    "tag": "v0.13.0",
+    "version": "0.13.0"
+  },
+  "deslop-please": {
+    "type": "github",
+    "owner": "deterministic-machines",
+    "repo": "deslop-please",
+    "rev": "a2945f2f1b6414fd4e32accdaa9fa232b7be67a4",
+    "narHash": "sha256-2PMdXnowFaN6Yu9RRt7ebJ4aj9dereJhphzXENFe8gY=",
+    "lastModified": 1797494460,
+    "public": true,
+    "tag": "v0.3.0",
+    "version": "0.3.0"
   },
   "flake-parts": {
     "type": "github",

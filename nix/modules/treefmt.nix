@@ -6,6 +6,7 @@
     config,
     lib,
     pkgs,
+    system,
     # keep-sorted end
     ...
   }: let
@@ -15,7 +16,6 @@
       (pkgs)
       # keep-sorted start
       callPackage
-      writeShellApplication
       writeTextDir
       # keep-sorted end
       ;
@@ -24,40 +24,15 @@
 
     racketTools = callPackage ../racket-tools.nix {inherit inputs;};
 
-    # Statix can't fix every lint, and its treefmt-nix module only fixes.
-    statixCheck = writeShellApplication {
-      name = "statix-check";
-      runtimeInputs = [pkgs.statix];
-      text = ''
-        status=0
-        for file; do
-          statix check "$file" || status=1
-        done
-        exit "$status"
-      '';
-    };
+    inherit (config.treefmt.programs.rustfmt) edition;
 
-    # The images compile single files with rustc, so there is no Cargo.toml for the
-    # lints. They are in .config/clippy-lints.txt, which can't have comments.
-    clippyCheck = writeShellApplication {
-      name = "clippy-check";
-      runtimeInputs = with pkgs; [
-        # keep-sorted start
-        clippy
-        rustc
-        # keep-sorted end
-      ];
-      text = ''
-        out=$(mktemp -d)
-        trap 'rm -rf "$out"' EXIT
-        status=0
-        for file; do
-          clippy-driver --edition ${config.treefmt.programs.rustfmt.edition} \
-            --crate-name main --crate-type bin --emit metadata --out-dir "$out" \
-            @.config/clippy-lints.txt "$file" || status=1
-        done
-        exit "$status"
-      '';
+    statixCheck = callPackage ../statix-check.nix {};
+    clippyCheck = callPackage ../clippy-check.nix {inherit edition;};
+    cargoCrapCheck = callPackage ../cargo-crap-check.nix {inherit edition inputs;};
+
+    deslopPleaseCheck = callPackage ../deslop-please-check.nix {
+      inherit edition;
+      deslop-please = inputs.deslop-please.packages.${system}.default;
     };
 
     # The build of the BreezeWiki image generates this header.
@@ -134,10 +109,20 @@
         # Tools without a treefmt-nix module, and options that the modules don't have.
         formatter = {
           # keep-sorted start block=yes newline_separated=yes
+          cargo-crap = {
+            command = getExe cargoCrapCheck;
+            includes = ["*.rs"];
+          };
+
           clang-tidy.options = ["--extra-arg=-I${symbolsHeader}"];
 
           clippy = {
             command = getExe clippyCheck;
+            includes = ["*.rs"];
+          };
+
+          deslop-please = {
+            command = getExe deslopPleaseCheck;
             includes = ["*.rs"];
           };
 
