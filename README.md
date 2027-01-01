@@ -23,6 +23,7 @@ Container images for the things I run, built as static musl binaries on
 | [`celler`](images/celler/README.md) | [Celler](https://github.com/celler-cache/celler), a Nix binary cache server |
 | [`cilogs`](images/cilogs/README.md) | [Tangled](https://tangled.org) CI logs over SSH |
 | [`glance-updater`](images/glance-updater/README.md) | [Glance](https://github.com/glanceapp/glance) config updater |
+| [`ncro`](images/ncro/README.md) | [ncro](https://github.com/manic-systems/ncro), a proxy that picks the fastest Nix binary cache |
 | [`qui-sync`](images/qui-sync/README.md) | [qui-sync](https://github.com/prophetse7en/qui-sync), which shares and backs up [Qui](https://github.com/autobrr/qui) automations |
 | [`soundcloak`](images/soundcloak/README.md) | [soundcloak](https://git.maid.zone/stuff/soundcloak), a SoundCloud frontend |
 | [`spindle`](images/spindle/README.md) | [Tangled](https://tangled.org) CI runner |
