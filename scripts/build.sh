@@ -91,6 +91,13 @@ echo "$image:$version is static, shell-free and non-root"
 if [[ ${2:-} == --push ]]; then
   for tag in "$version" latest; do
     "$engine" tag "$image:$version" "$registry/$name:$tag"
-    "$engine" push "$registry/$name:$tag"
+    # ATCR can reject a push because the service token it cached has just expired. A new
+    # push gets a new token.
+    for attempt in 1 2 3; do
+      "$engine" push "$registry/$name:$tag" && break
+      ((attempt < 3)) || exit 1
+      echo "build.sh: push of $name:$tag failed, retrying" >&2
+      sleep 15
+    done
   done
 fi
